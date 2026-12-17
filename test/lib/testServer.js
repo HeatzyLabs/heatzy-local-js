@@ -151,6 +151,17 @@ class TestServer {
     resetLastDataPackets() {
         this.lastDataPackets = [];
     }
+
+    /**
+     * Send a frame to every connected test client.
+     *
+     * @param {Buffer} frame Gizwits LAN frame to replay
+     */
+    sendToAll(frame) {
+        this.sockets
+            .filter(socket => !socket.destroyed)
+            .forEach(socket => socket.write(frame));
+    }
 }
 
 module.exports = TestServer;

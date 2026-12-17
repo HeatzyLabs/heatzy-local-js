@@ -4,6 +4,7 @@ const expect = chai.expect;
 const { setTimeout: setTimeoutPromise } = require('node:timers/promises');
 const TestServer = require('./lib/testServer');
 const GizwitsLanDevice = require('../lib/device');
+const piloteSocC3 = require('./fixtures/pilote-soc-c3');
 
 describe('Gizwits LAN Device Test', function() {
     let testServer;
@@ -142,6 +143,25 @@ describe('Gizwits LAN Device Test', function() {
             }, 30000);
         });
     }).timeout(35000);
+
+    it('replays the captured Pilote C3 automatic state report through the fake TCP device', async () => {
+        const device = new GizwitsLanDevice('127.0.0.1');
+
+        const received = new Promise(resolve => device.on('data', resolve));
+        await device.connect();
+        testServer.sendToAll(piloteSocC3.stateReport);
+
+        const data = await received;
+        try {
+            expect(data.payload).to.be.instanceOf(Buffer);
+            expect(data.payload.length).to.equal(97);
+            expect(data.payload[0]).to.equal(0x04);
+            expect(data.payload.subarray(1).length).to.equal(96);
+            expect(data.payload.toString('hex')).to.equal(piloteSocC3.stateReport.subarray(8).toString('hex'));
+        } finally {
+            await device.close(false);
+        }
+    });
 
     it('connect and bad header', async () => {
         const device = new GizwitsLanDevice('127.0.0.1');
