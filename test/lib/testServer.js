@@ -1,5 +1,5 @@
 const net = require('net');
-const debug = require('debug')('ph803w:testServer');
+const debug = require('debug')('heatzy-local:testServer');
 
 const DEFAULT_PORT = 12416;
 
@@ -27,7 +27,7 @@ const dataResponses = [
 ];
 
 /**
- * Server to emulate a PH803W device for testing
+ * Server to emulate a Gizwits LAN device for testing
  */
 class TestServer {
     /**

@@ -1,57 +1,57 @@
-![Logo](ph803w.png)
+# @heatzy/local
 
-# node-ph803w
+Local LAN transport library for Heatzy Wi-Fi products that expose the Gizwits GAgent protocol. It provides UDP discovery, TCP connection management, LAN authentication, heartbeat handling and raw P0 payload exchange.
 
-[![NPM version](http://img.shields.io/npm/v/node-ph803w.svg)](https://www.npmjs.com/package/node-ph803w)
-[![Downloads](https://img.shields.io/npm/dm/node-ph803w.svg)](https://www.npmjs.com/package/node-ph803w)
-![Test and Release](https://github.com/Apollon77/node-ph803w/workflows/Test%20and%20Release/badge.svg)
+This package does **not** yet decode Heatzy product datapoints. Product codecs will be added only after their read and write behaviour has been verified on real equipment.
 
-Library to interact locally with PH-803W devices
+## Status
 
-## Device details
+Early transport-layer extraction from [Apollon77/node-ph803w](https://github.com/Apollon77/node-ph803w). Do not use it to control heating equipment until the relevant Heatzy product codec is released and tested.
 
-The PH803W device is internally an ESP which uses the GizWits platform. With this the device offers two ways of communication:
-* The device connects to the gizwits cloud via MQTT and publishs the device data there, where the Android app gets the data from
-* The device also offers local options via UDP for discovery and setup (Onboarding) and also a TCP interface for communication with the device and to request data
+## Install
 
-This library is focussing on the local LAN interface via UDP and TCP.
-
-## LAN communication protocol
-
-Please see [Protocol page](PROTOCOL.md).
+```bash
+npm install @heatzy/local
+```
 
 ## Usage
 
-The library is documented in code (Apidoc) and example scripts show the usage
+```js
+const { GizwitsLanDevice, GizwitsLanDiscovery } = require("@heatzy/local");
 
-Available examples (see example folder):
-* data.js: Skript to connect to a device via IP, authenticate and retrieve data
-* discovery.js: Skript to discover devices in the network
+const discovery = new GizwitsLanDiscovery();
+discovery.on("device", (device) =>
+  console.log(device.ip, device.id, device.data3),
+);
+await discovery.discover();
 
-## Changelog
-### 0.4.0 (2024-04-21)
-* (normanr) Update protocol and internals
+const device = new GizwitsLanDevice("192.168.1.42");
+await device.connect();
+await device.login();
 
-### 0.3.0 (2022-05-25)
-* (Apollon77) add isConnected method to device to return the connection status of the device
+const { payload } = await device.readState();
+console.log(payload.toString("hex"));
+```
 
-### 0.2.5 (2021-06-09)
-* (Apollon77) trigger disconnected event also on pingpong related reconnects
+`payload` is the product-specific P0 state payload. Do not interpret it as a
+Heatzy state until a matching codec exists.
 
-### 0.2.3 (2021-06-08)
-* (Apollon77) enhance test server logging
+## Debugging
 
-### 0.2.2 (2021-06-08)
-* (Apollon77) enhance test server
+```bash
+DEBUG=heatzy-local* node example/discovery.js
+DEBUG=heatzy-local* node example/data.js 192.168.1.42
+```
 
-### 0.2.1 (2021-06-08)
-* (Apollon77) BREAKING: Rename redoxSwitch/phSwitch to redoxOutlet/phOutlet in data response
+## Protocol
 
-### 0.1.2 (2021-06-08)
-* (Apollon77) Optimize handling of parallel received data packages
+See [PROTOCOL.md](PROTOCOL.md) for the generic Gizwits LAN framing and the
+current boundary between transport and product codecs.
 
-### 0.1.1 (2021-06-08)
-* (Apollon77) Add handling of parallel received data packages
+## License and provenance
 
-### 0.1.0 (2021-06-08)
-* (Apollon77) Initial release
+This repository is derived from
+[Apollon77/node-ph803w](https://github.com/Apollon77/node-ph803w), copyright
+2021–2024 Ingo Fischer, and retains its MIT licence in [LICENSE](LICENSE).
+Heatzy-specific additions are distributed under the same licence unless noted
+otherwise.

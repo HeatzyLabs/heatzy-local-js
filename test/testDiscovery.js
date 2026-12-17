@@ -2,9 +2,9 @@
 const chai = require('chai');
 const expect = chai.expect;
 const TestServer = require('./lib/testUdpServer');
-const PH803WDiscovery = require('../lib/discovery');
+const GizwitsLanDiscovery = require('../lib/discovery');
 
-describe('PH803-W Discovery Test', function() {
+describe('Gizwits LAN Discovery Test', function() {
     let testServer;
 
     before('init server', async () => {
@@ -17,7 +17,7 @@ describe('PH803-W Discovery Test', function() {
      *   sudo ufw allow proto udp to 0.0.0.0/0 port 12414
      */
     it('test udp discovery', done => {
-        const discovery = new PH803WDiscovery();
+        const discovery = new GizwitsLanDiscovery();
 
         discovery.on('error', err => console.log(`ERROR: ${err}`));
 
@@ -36,7 +36,7 @@ describe('PH803-W Discovery Test', function() {
     });
 
     it('parse discovery message #1', done => {
-        const discovery = new PH803WDiscovery();
+        const discovery = new GizwitsLanDiscovery();
 
         discovery.on('error', err => console.log(`ERROR: ${err}`));
 
@@ -56,7 +56,7 @@ describe('PH803-W Discovery Test', function() {
     });
 
     it('parse discovery message #2', done => {
-        const discovery = new PH803WDiscovery();
+        const discovery = new GizwitsLanDiscovery();
 
         discovery.on('error', err => console.log(`ERROR: ${err}`));
 
@@ -76,7 +76,7 @@ describe('PH803-W Discovery Test', function() {
     });
 
     it('parse discovery message #3', done => {
-        const discovery = new PH803WDiscovery();
+        const discovery = new GizwitsLanDiscovery();
 
         discovery.on('error', err => console.log(`ERROR: ${err}`));
 

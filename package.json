@@ -1,5 +1,5 @@
 {
-  "name": "node-ph803w",
+  "name": "@heatzy/local",
   "version": "0.4.0",
   "dependencies": {
     "buffer-reader": "^0.1.0",
@@ -29,7 +29,7 @@
   },
   "scripts": {
     "lint": "eslint \"*.js\" \"lib/**/*.js\"",
-    "test": "DEBUG=ph803w* mocha --exit",
+    "test": "DEBUG=heatzy-local* mocha --exit",
     "release": "release-script"
   },
   "readme": "README.md"

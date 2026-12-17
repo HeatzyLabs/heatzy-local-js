@@ -3,9 +3,9 @@ const chai = require('chai');
 const expect = chai.expect;
 const { setTimeout: setTimeoutPromise } = require('node:timers/promises');
 const TestServer = require('./lib/testServer');
-const PH803WDevice = require('../lib/device');
+const GizwitsLanDevice = require('../lib/device');
 
-describe('PH803-W Device Test', function() {
+describe('Gizwits LAN Device Test', function() {
     let testServer;
 
     before('init server', async () => {
@@ -14,7 +14,7 @@ describe('PH803-W Device Test', function() {
     });
 
     it('connect and disconnect incl events', done => {
-        const device = new PH803WDevice('127.0.0.1');
+        const device = new GizwitsLanDevice('127.0.0.1');
 
         device.on('connected', () => {
             device.close(false);
@@ -28,7 +28,7 @@ describe('PH803-W Device Test', function() {
     });
 
     it('connect and reconnect', done => {
-        const device = new PH803WDevice({
+        const device = new GizwitsLanDevice({
             ip: '127.0.0.1',
             reconnectDelay: 1000
         });
@@ -62,7 +62,7 @@ describe('PH803-W Device Test', function() {
     }).timeout(3000);
 
     it('connect and login with passcode negotiation', async () => {
-        const device = new PH803WDevice('127.0.0.1');
+        const device = new GizwitsLanDevice('127.0.0.1');
         await device.connect();
 
         await device.login();
@@ -71,7 +71,7 @@ describe('PH803-W Device Test', function() {
     });
 
     it('connect and login with provided passcode', async () => {
-        const device = new PH803WDevice('127.0.0.1');
+        const device = new GizwitsLanDevice('127.0.0.1');
         await device.connect();
 
         await device.login('IPQRSTUVWX');
@@ -80,7 +80,7 @@ describe('PH803-W Device Test', function() {
     });
 
     it('connect and failed login', async () => {
-        const device = new PH803WDevice('127.0.0.1');
+        const device = new GizwitsLanDevice('127.0.0.1');
         await device.connect();
 
         let errored = true;
@@ -96,7 +96,7 @@ describe('PH803-W Device Test', function() {
     });
 
     it('connect, login and check ping/pong', async () => {
-        const device = new PH803WDevice('127.0.0.1');
+        const device = new GizwitsLanDevice('127.0.0.1');
         await device.connect();
 
         await device.login();
@@ -114,8 +114,8 @@ describe('PH803-W Device Test', function() {
         });
     }).timeout(10000);
 
-    it('connect, login and retrieve data', async () => {
-        const device = new PH803WDevice('127.0.0.1');
+    it('connect, login and retrieve raw state payload', async () => {
+        const device = new GizwitsLanDevice('127.0.0.1');
         await device.connect();
 
         await device.login();
@@ -124,22 +124,14 @@ describe('PH803-W Device Test', function() {
         let eventCounter = 0;
         device.on('data', data => {
             expect(data).to.exist;
-            if (!eventCounter) {
-                expect(data.ph).to.equal(7.32);
-                expect(data.redox).to.equal(205);
-                expect(data.phOutlet).to.be.true;
-                expect(data.redoxOutlet).to.be.true;
-            }
+            expect(data.payload).to.be.instanceOf(Buffer);
             eventReceived = true;
             eventCounter++;
         });
-        const data = await device.retrieveData();
+        const data = await device.readState();
 
         expect(data).to.exist;
-        expect(data.ph).to.equal(7.32);
-        expect(data.redox).to.equal(205);
-        expect(data.phOutlet).to.be.true;
-        expect(data.redoxOutlet).to.be.true;
+        expect(data.payload.toString('hex')).to.equal('030302dc089d00000000');
 
         return new Promise((resolve, reject) => {
             setTimeout(async () => {
@@ -152,7 +144,7 @@ describe('PH803-W Device Test', function() {
     }).timeout(35000);
 
     it('connect and bad header', async () => {
-        const device = new PH803WDevice('127.0.0.1');
+        const device = new GizwitsLanDevice('127.0.0.1');
         await device.connect();
 
         let timeout;
@@ -169,7 +161,7 @@ describe('PH803-W Device Test', function() {
     });
 
     it('connect and short header', async () => {
-        const device = new PH803WDevice('127.0.0.1');
+        const device = new GizwitsLanDevice('127.0.0.1');
         await device.connect();
 
         let timeout;
@@ -186,7 +178,7 @@ describe('PH803-W Device Test', function() {
     });
 
     it('connect and short length', async () => {
-        const device = new PH803WDevice('127.0.0.1');
+        const device = new GizwitsLanDevice('127.0.0.1');
         await device.connect();
 
         let err;
@@ -205,7 +197,7 @@ describe('PH803-W Device Test', function() {
     });
 
     it('connect and bad message type', async () => {
-        const device = new PH803WDevice('127.0.0.1');
+        const device = new GizwitsLanDevice('127.0.0.1');
         await device.connect();
 
         let err;
@@ -224,7 +216,7 @@ describe('PH803-W Device Test', function() {
     });
 
     it('connect and short data', async () => {
-        const device = new PH803WDevice('127.0.0.1');
+        const device = new GizwitsLanDevice('127.0.0.1');
         await device.connect();
 
         let err;
@@ -243,7 +235,7 @@ describe('PH803-W Device Test', function() {
     });
 
     it('connect and login, get additional data', async () => {
-        const device = new PH803WDevice('127.0.0.1');
+        const device = new GizwitsLanDevice('127.0.0.1');
         await device.connect();
 
         let data;
@@ -257,10 +249,8 @@ describe('PH803-W Device Test', function() {
         ])
 
         expect(data).to.exist;
-        expect(data.ph).to.equal(7.32);
-        expect(data.redox).to.equal(205);
-        expect(data.phOutlet).to.be.true;
-        expect(data.redoxOutlet).to.be.true;
+        expect(data.sequence).to.equal(0x12345678);
+        expect(data.payload.toString('hex')).to.equal('030302dc089d00000000');
 
         await device.close(false);
     });

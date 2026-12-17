@@ -1,15 +1,15 @@
 /**
- * Example script to get Data from a PH803W device
+ * Example script to get Data from a Gizwits LAN device
  *
  * Usage: node data.js <IP address>
  *
- * To see debug output call like: DEBUG=ph803w* node data.js <IP address>
+ * To see debug output call like: DEBUG=heatzy-local* node data.js <IP address>
  */
 
-const { PH803WDevice } = require('../index');
+const { GizwitsLanDevice } = require('../index');
 
 async function main() {
-    const device = new PH803WDevice(process.argv[2]);
+    const device = new GizwitsLanDevice(process.argv[2]);
 
     device.on('error', err => {
         console.log('Error: ' + err);
@@ -21,7 +21,7 @@ async function main() {
 
     device.on('connected', async () => {
         await device.login();
-        await device.retrieveData();
+        await device.readState();
     });
 
     await device.connect();

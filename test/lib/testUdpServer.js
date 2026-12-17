@@ -1,5 +1,5 @@
 const dgram = require('dgram');
-const debug = require('debug')('ph803w:testUdpServer');
+const debug = require('debug')('heatzy-local:testUdpServer');
 
 const DEFAULT_UDP_PORT = 12414;
 
@@ -8,7 +8,7 @@ const requestResponse = {
 };
 
 /**
- * Server to emulate a PH803W device for discovery for testing
+ * Server to emulate a Gizwits LAN device for discovery for testing
  */
 class TestServer {
     /**
