@@ -56,8 +56,6 @@ export interface PiloteState {
     timeHour: number;
     timeMinute: number;
     timer: boolean;
-    boost: boolean;
-    boostTime: number;
 }
 
 export interface PiloteProState {
@@ -90,6 +88,10 @@ export interface PiloteProCommand {
     lock_switch?: boolean;
     derog_mode?: 0 | 1 | 2 | 3;
     derog_time?: number;
+    mode?: PiloteMode;
+    timer_switch?: boolean;
+    cft_temp?: number;
+    eco_temp?: number;
 }
 
 export type PiloteCommand = {
@@ -98,14 +100,11 @@ export type PiloteCommand = {
     lock_switch?: boolean;
     timer?: boolean;
     timer_switch?: boolean;
-    boost?: boolean;
-    boost_switch?: boolean;
     derog_mode?: 0 | 1 | 2;
     derog_time?: number;
     time_week?: number;
     time_hour?: number;
     time_min?: number;
-    boost_time?: number;
 } & Partial<Record<PiloteProgramField, number>>;
 
 export interface SendCommandOptions {

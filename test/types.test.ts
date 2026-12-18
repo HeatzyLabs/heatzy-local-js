@@ -4,6 +4,7 @@ import {
     getState,
     PiloteCommand,
     PiloteMode,
+    PiloteProCommand,
     sendCommand
 } from '..';
 
@@ -27,8 +28,23 @@ async function checkPublicTypes() {
     const state = await getState(device);
     const locked: boolean = state.lock;
 
+    const pilotePro = await connect({
+        ip: '192.168.1.43',
+        productKey: 'a77a929fcf0d4631bc4f669080376891'
+    });
+    const piloteProCommand: PiloteProCommand = {
+        mode: 'eco',
+        timer_switch: true,
+        eco_temp: 160,
+        derog_mode: 2,
+        derog_time: 30
+    };
+    const piloteProConfirmed: boolean = await sendCommand(pilotePro, piloteProCommand);
+    await pilotePro.destroy();
+
     void confirmed;
     void locked;
+    void piloteProConfirmed;
     await device.destroy();
 }
 

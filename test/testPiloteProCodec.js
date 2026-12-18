@@ -37,10 +37,6 @@ describe('Pilote_Pro codec', () => {
         expect(PiloteProCodec.createControlRequest(1, {lock_switch: true})).to.deep.equal(pilotePro.lockControlRequest);
     });
 
-    it('recreates the captured boost derogation request byte for byte', () => {
-        expect(PiloteProCodec.createControlRequest(1, {derog_mode: 2, derog_time: 30})).to.deep.equal(pilotePro.derogationControlRequest);
-    });
-
     it('recreates the captured clear-derogation-mode request byte for byte', () => {
         expect(PiloteProCodec.createControlRequest(4, {derog_mode: 0})).to.deep.equal(pilotePro.clearDerogationModeControlRequest);
     });
@@ -49,11 +45,21 @@ describe('Pilote_Pro codec', () => {
         expect(PiloteProCodec.createControlRequest(4, {derog_time: 6})).to.deep.equal(pilotePro.derogationTimeControlRequest);
     });
 
+    it('recreates captured mode, timer and temperature requests byte for byte', () => {
+        expect(PiloteProCodec.createControlRequest(10, {mode: 'eco'})).to.deep.equal(pilotePro.ecoModeControlRequest);
+        expect(PiloteProCodec.createControlRequest(1, {timer_switch: true})).to.deep.equal(pilotePro.timerOnControlRequest);
+        expect(PiloteProCodec.createControlRequest(9, {eco_temp: 160})).to.deep.equal(pilotePro.ecoTemperatureControlRequest);
+        expect(PiloteProCodec.createControlRequest(11, {cft_temp: 240})).to.deep.equal(pilotePro.comfortTemperatureControlRequest);
+        expect(PiloteProCodec.createControlRequest(1, {derog_mode: 3})).to.deep.equal(pilotePro.presenceDerogationControlRequest);
+    });
+
     it('rejects a payload with the C3 state length', () => {
         expect(() => PiloteProCodec.decodeState(Buffer.alloc(96))).to.throw('105 bytes');
     });
 
-    it('rejects unvalidated Pilote Pro controls', () => {
-        expect(() => PiloteProCodec.encodeControl({mode: 'eco'})).to.throw('Unsupported Pilote Pro control field');
+    it('rejects unknown Pilote Pro controls and invalid values', () => {
+        expect(() => PiloteProCodec.encodeControl({window_switch: true})).to.throw('Unsupported Pilote Pro control field');
+        expect(() => PiloteProCodec.encodeControl({mode: 'invalid'})).to.throw('Unsupported Pilote Pro mode');
+        expect(() => PiloteProCodec.encodeControl({eco_temp: 200})).to.throw('between 100 and 190');
     });
 });
