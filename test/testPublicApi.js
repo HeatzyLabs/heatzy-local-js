@@ -1,7 +1,7 @@
 const EventEmitter = require('events');
 const chai = require('chai');
 const expect = chai.expect;
-const {collectDevices} = require('../lib/public-api');
+const {collectDevices, connectDevice} = require('../lib/public-api');
 
 class FakeDiscovery extends EventEmitter {
     constructor(replies) {
@@ -21,6 +21,31 @@ class FakeDiscovery extends EventEmitter {
     }
 }
 
+class FakeDevice {
+    constructor(ip, options) {
+        this.ip = ip;
+        this.options = options;
+        this.connectCalled = false;
+        this.loginCalled = false;
+        this.destroyCalled = false;
+    }
+
+    connect() {
+        this.connectCalled = true;
+        return Promise.resolve(true);
+    }
+
+    login() {
+        this.loginCalled = true;
+        return Promise.resolve(true);
+    }
+
+    destroy() {
+        this.destroyCalled = true;
+        return Promise.resolve(true);
+    }
+}
+
 describe('Public API', function() {
     it('collects unique discovered devices and closes discovery', async () => {
         const discovery = new FakeDiscovery([
@@ -36,5 +61,40 @@ describe('Public API', function() {
             {id: 'second', ip: '192.168.1.12'}
         ]);
         expect(discovery.stopped).to.equal(true);
+    });
+
+    it('connects and authenticates a device', async () => {
+        const device = await connectDevice(FakeDevice, '192.168.1.10', {port: 12416});
+
+        expect(device.ip).to.equal('192.168.1.10');
+        expect(device.options).to.deep.equal({port: 12416});
+        expect(device.connectCalled).to.equal(true);
+        expect(device.loginCalled).to.equal(true);
+        expect(device.destroyCalled).to.equal(false);
+    });
+
+    it('closes a device when authentication fails', async () => {
+        let failingDevice;
+        class FailingDevice extends FakeDevice {
+            constructor(...args) {
+                super(...args);
+                failingDevice = this;
+            }
+
+            login() {
+                return Promise.reject(new Error('Login rejected'));
+            }
+        }
+
+        let error;
+        try {
+            await connectDevice(FailingDevice, '192.168.1.10');
+        } catch (caughtError) {
+            error = caughtError;
+        }
+
+        expect(error.message).to.equal('Login rejected');
+        expect(failingDevice.connectCalled).to.equal(true);
+        expect(failingDevice.destroyCalled).to.equal(true);
     });
 });
