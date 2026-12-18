@@ -18,6 +18,8 @@ export interface DeviceOptions {
     reconnectDelay?: number;
     responseTimeout?: number;
     pingInterval?: number;
+    /** Gizwits product key; selects its validated Heatzy codec. */
+    productKey?: string;
 }
 
 export interface DiscoveredDevice {
@@ -56,6 +58,38 @@ export interface PiloteState {
     timer: boolean;
     boost: boolean;
     boostTime: number;
+}
+
+export interface PiloteProState {
+    action: number | null;
+    raw: Buffer;
+    mode: PiloteMode | undefined;
+    programs: PiloteProgramMode[][][];
+    derogMode: number;
+    derogTime: number;
+    lock: boolean;
+    timeWeek: number;
+    timeHour: number;
+    timeMinute: number;
+    timer: boolean;
+    boost: boolean;
+    boostTime: number;
+    data1: number;
+    data2: number;
+    calibration: number;
+    windowDetection: boolean;
+    comfortTemperature: number;
+    temperatureStep: number;
+    ecoTemperature: number;
+    activeStatus: number;
+    humidity: number;
+    currentTemperature: number;
+}
+
+export interface PiloteProCommand {
+    lock_switch?: boolean;
+    derog_mode?: 0 | 1 | 2 | 3;
+    derog_time?: number;
 }
 
 export type PiloteCommand = {
@@ -112,8 +146,17 @@ export class PiloteSocC3Codec {
     static encodeProgramByte(modes: PiloteProgramMode[]): number;
 }
 
+export class PiloteProCodec {
+    static decodeState(payload: Buffer): PiloteProState;
+    static encodeControl(update: PiloteProCommand): Buffer;
+    static createControlRequest(sequence: number, update: PiloteProCommand): Buffer;
+    static isControlApplied(state: PiloteProState, update: PiloteProCommand): boolean;
+    static decodeProgramByte(value: number): PiloteProgramMode[];
+}
+
 export function discover(options?: DiscoveryOptions): Promise<DiscoveredDevice[]>;
 export function connect(ip: string, options?: DeviceOptions): Promise<GizwitsLanDevice>;
 export function connect(options: DeviceOptions & {ip: string}): Promise<GizwitsLanDevice>;
-export function getState(device: GizwitsLanDevice): Promise<PiloteState>;
+export function getState(device: GizwitsLanDevice): Promise<PiloteState | PiloteProState>;
 export function sendCommand(device: GizwitsLanDevice, command: PiloteCommand, options?: SendCommandOptions): Promise<boolean>;
+export function sendCommand(device: GizwitsLanDevice, command: PiloteProCommand, options?: SendCommandOptions): Promise<boolean>;
