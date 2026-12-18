@@ -1,5 +1,5 @@
 /**
- * Example script to discover Gizwits LAN devices in your network via UDP packets
+ * Example script to discover Gizwits LAN devices in your network.
  *
  * Usage: node discovery.js
  *
@@ -9,19 +9,15 @@
  *   sudo ufw allow proto udp from 0.0.0.0/0 port 12414
  */
 
-const { GizwitsLanDiscovery } = require('../index');
+const {discover} = require('../index');
 
-const discovery = new GizwitsLanDiscovery();
+console.log('Discovering Gizwits LAN devices ...');
 
-discovery.on('error', err => {
-    console.log(`ERROR: ${err}`);
+discover().then(devices => {
+    devices.forEach(device => {
+        console.log(`Gizwits LAN Device ${device.id} discovered on ${device.ip}`);
+    });
+}).catch(error => {
+    console.error(`Discovery failed: ${error.message}`);
+    process.exitCode = 1;
 });
-
-discovery.on('device', data => {
-    console.log(`Gizwits LAN Device ${data.id} discovered on ${data.ip}`);
-    console.log(JSON.stringify(data));
-});
-
-console.log('Discovering Gizwits LAN devices ... CTRL-C to quit');
-
-discovery.discover();
