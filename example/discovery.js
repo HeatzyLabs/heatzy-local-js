@@ -15,7 +15,8 @@ console.log('Discovering Gizwits LAN devices ...');
 
 discover().then(devices => {
     devices.forEach(device => {
-        console.log(`Gizwits LAN Device ${device.id} discovered on ${device.ip}`);
+        const product = device.product ? `${device.product.name} (${device.product.status})` : 'unknown product';
+        console.log(`${product}: ${device.id} discovered on ${device.ip}`);
     });
 }).catch(error => {
     console.error(`Discovery failed: ${error.message}`);

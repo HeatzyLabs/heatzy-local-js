@@ -51,16 +51,34 @@ class FakeDevice {
 describe('Public API', function() {
     it('collects unique discovered devices and closes discovery', async () => {
         const discovery = new FakeDiscovery([
-            {id: 'first', ip: '192.168.1.10'},
-            {id: 'first', ip: '192.168.1.11'},
-            {id: 'second', ip: '192.168.1.12'}
+            {id: 'first', ip: '192.168.1.10', data3: '46409c7f29d4411c85a3a46e5ee3703e'},
+            {id: 'first', ip: '192.168.1.11', data3: '46409c7f29d4411c85a3a46e5ee3703e'},
+            {id: 'second', ip: '192.168.1.12', data3: 'a77a929fcf0d4631bc4f669080376891'}
         ]);
 
         const devices = await collectDevices(discovery, 1);
 
         expect(devices).to.deep.equal([
-            {id: 'first', ip: '192.168.1.11'},
-            {id: 'second', ip: '192.168.1.12'}
+            {
+                id: 'first',
+                ip: '192.168.1.11',
+                data3: '46409c7f29d4411c85a3a46e5ee3703e',
+                product: {
+                    key: '46409c7f29d4411c85a3a46e5ee3703e',
+                    name: 'Pilote_Soc_C3',
+                    status: 'supported'
+                }
+            },
+            {
+                id: 'second',
+                ip: '192.168.1.12',
+                data3: 'a77a929fcf0d4631bc4f669080376891',
+                product: {
+                    key: 'a77a929fcf0d4631bc4f669080376891',
+                    name: 'Pilote_Pro',
+                    status: 'known'
+                }
+            }
         ]);
         expect(discovery.stopped).to.equal(true);
     });

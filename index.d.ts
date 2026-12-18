@@ -28,6 +28,13 @@ export interface DiscoveredDevice {
     apiServer: string;
     version: string;
     data4: string;
+    product: KnownProduct | null;
+}
+
+export interface KnownProduct {
+    key: string;
+    name: string;
+    status: 'supported' | 'known';
 }
 
 export interface RawStateResponse {
