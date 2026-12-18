@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const {GizwitsLanDevice, PiloteSocC3Codec} = require('..');
+const {connect} = require('..');
 
 const ip = process.argv[2];
 if (!ip) {
@@ -7,13 +7,7 @@ if (!ip) {
     process.exit(1);
 }
 
-const device = new GizwitsLanDevice({
-    ip,
-    autoReconnect: true,
-    reconnectDelay: 2000,
-    pingInterval: 4000,
-    responseTimeout: 5000
-});
+let device;
 let connectionCount = 0;
 let loginInProgress = false;
 
@@ -21,7 +15,7 @@ function log(event, data) {
     console.log(JSON.stringify({at: new Date().toISOString(), event, ...data}));
 }
 
-async function authenticateAndRead() {
+async function authenticate() {
     if (loginInProgress) {
         return;
     }
@@ -29,13 +23,6 @@ async function authenticateAndRead() {
     try {
         await device.login();
         log('login_success', {connectionCount});
-        const state = PiloteSocC3Codec.decodeState((await device.readState()).payload);
-        log('state_read', {
-            connectionCount,
-            mode: state.mode,
-            lock: state.lock,
-            timer: state.timer
-        });
     } catch (error) {
         log('session_error', {connectionCount, error: String(error)});
     } finally {
@@ -43,20 +30,36 @@ async function authenticateAndRead() {
     }
 }
 
-device.on('connected', () => {
+async function main() {
+    device = await connect({
+        ip,
+        autoReconnect: true,
+        reconnectDelay: 2000,
+        pingInterval: 4000,
+        responseTimeout: 5000
+    });
+
     connectionCount++;
+    device.on('connected', () => {
+        connectionCount++;
+        log('connected', {connectionCount});
+        authenticate();
+    });
+    device.on('disconnected', () => log('disconnected', {connectionCount}));
+    device.on('error', error => log('socket_error', {error: String(error)}));
+
     log('connected', {connectionCount});
-    authenticateAndRead();
-});
-device.on('disconnected', () => log('disconnected', {connectionCount}));
-device.on('error', error => log('socket_error', {error: String(error)}));
+    log('login_success', {connectionCount});
+}
 
 process.on('SIGINT', async () => {
-    await device.destroy();
+    if (device) {
+        await device.destroy();
+    }
     process.exit(0);
 });
 
-device.connect().catch(error => {
+main().catch(error => {
     log('initial_connection_error', {error: String(error)});
     process.exitCode = 1;
 });
