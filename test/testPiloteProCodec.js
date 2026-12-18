@@ -35,6 +35,7 @@ describe('Pilote_Pro codec', () => {
     it('recreates the captured lock and unlock control requests byte for byte', () => {
         expect(PiloteProCodec.createControlRequest(1, {lock_switch: false})).to.deep.equal(pilotePro.unlockControlRequest);
         expect(PiloteProCodec.createControlRequest(1, {lock_switch: true})).to.deep.equal(pilotePro.lockControlRequest);
+        expect(PiloteProCodec.createControlRequest(1, {lock: true})).to.deep.equal(pilotePro.lockControlRequest);
     });
 
     it('recreates the captured clear-derogation-mode request byte for byte', () => {
@@ -48,6 +49,7 @@ describe('Pilote_Pro codec', () => {
     it('recreates captured mode, timer and temperature requests byte for byte', () => {
         expect(PiloteProCodec.createControlRequest(10, {mode: 'eco'})).to.deep.equal(pilotePro.ecoModeControlRequest);
         expect(PiloteProCodec.createControlRequest(1, {timer_switch: true})).to.deep.equal(pilotePro.timerOnControlRequest);
+        expect(PiloteProCodec.createControlRequest(1, {timer: true})).to.deep.equal(pilotePro.timerOnControlRequest);
         expect(PiloteProCodec.createControlRequest(9, {eco_temp: 160})).to.deep.equal(pilotePro.ecoTemperatureControlRequest);
         expect(PiloteProCodec.createControlRequest(11, {cft_temp: 240})).to.deep.equal(pilotePro.comfortTemperatureControlRequest);
         expect(PiloteProCodec.createControlRequest(1, {derog_mode: 3})).to.deep.equal(pilotePro.presenceDerogationControlRequest);

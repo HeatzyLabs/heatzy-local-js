@@ -85,10 +85,12 @@ export interface PiloteProState {
 }
 
 export interface PiloteProCommand {
+    lock?: boolean;
     lock_switch?: boolean;
     derog_mode?: 0 | 1 | 2 | 3;
     derog_time?: number;
     mode?: PiloteMode;
+    timer?: boolean;
     timer_switch?: boolean;
     cft_temp?: number;
     eco_temp?: number;
