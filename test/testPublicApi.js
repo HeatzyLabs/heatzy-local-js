@@ -1,7 +1,8 @@
 const EventEmitter = require('events');
+const sinon = require('sinon');
 const chai = require('chai');
 const expect = chai.expect;
-const {collectDevices, connectDevice, getState} = require('../lib/public-api');
+const {collectDevices, connectDevice, getState, sendCommand} = require('../lib/public-api');
 const piloteSocC3 = require('./fixtures/pilote-soc-c3');
 
 class FakeDiscovery extends EventEmitter {
@@ -120,5 +121,43 @@ describe('Public API', function() {
         }
 
         expect(error).to.be.instanceOf(TypeError);
+    });
+
+    it('sends a command and resolves when the Pilote responds', async () => {
+        let sentFrame;
+        const device = new EventEmitter();
+        device.sendP0Frame = frame => {
+                sentFrame = frame;
+                setImmediate(() => device.emit('data', {payload: piloteSocC3.frostStateReport.subarray(8)}));
+                return Promise.resolve(true);
+        };
+
+        const acknowledged = await sendCommand(device, {mode: 'fro'});
+
+        expect(sentFrame.subarray(0, 8).toString('hex')).to.equal('0000000374000093');
+        expect(acknowledged).to.equal(true);
+    });
+
+    it('confirms a command by reading state when no device response arrives', async () => {
+        const device = new EventEmitter();
+        device.sendP0Frame = () => Promise.resolve(true);
+        device.readState = () => Promise.resolve({payload: piloteSocC3.frostStateReport.subarray(8)});
+
+        const acknowledged = await sendCommand(device, {mode: 'fro'}, {responseTimeout: 1});
+
+        expect(acknowledged).to.equal(true);
+    });
+
+    it('warns but resolves when neither response nor state confirms a command', async () => {
+        const device = new EventEmitter();
+        device.sendP0Frame = () => Promise.resolve(true);
+        device.readState = () => Promise.resolve({payload: piloteSocC3.stateReport.subarray(8)});
+        const warning = sinon.stub(console, 'warn');
+
+        const acknowledged = await sendCommand(device, {mode: 'fro'}, {responseTimeout: 1});
+
+        expect(acknowledged).to.equal(false);
+        expect(warning.calledOnce).to.equal(true);
+        warning.restore();
     });
 });
