@@ -1,6 +1,7 @@
 module.exports = {
     discover: require('./lib/public-api').discover,
     connect: require('./lib/public-api').connect,
+    getState: require('./lib/public-api').getState,
     GizwitsLanDevice: require('./lib/device'),
     GizwitsLanDiscovery: require('./lib/discovery'),
     PiloteSocC3Codec: require('./lib/products/pilote-soc-c3')

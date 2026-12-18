@@ -1,7 +1,8 @@
 const EventEmitter = require('events');
 const chai = require('chai');
 const expect = chai.expect;
-const {collectDevices, connectDevice} = require('../lib/public-api');
+const {collectDevices, connectDevice, getState} = require('../lib/public-api');
+const piloteSocC3 = require('./fixtures/pilote-soc-c3');
 
 class FakeDiscovery extends EventEmitter {
     constructor(replies) {
@@ -96,5 +97,28 @@ describe('Public API', function() {
         expect(error.message).to.equal('Login rejected');
         expect(failingDevice.connectCalled).to.equal(true);
         expect(failingDevice.destroyCalled).to.equal(true);
+    });
+
+    it('reads and decodes the state of a Pilote_Soc_C3', async () => {
+        const device = {
+            readState: () => Promise.resolve({payload: piloteSocC3.stateReport.subarray(8)})
+        };
+
+        const state = await getState(device);
+
+        expect(state.mode).to.equal('cft');
+        expect(state.lock).to.equal(false);
+        expect(state.timer).to.equal(false);
+    });
+
+    it('requires a connected device to read state', async () => {
+        let error;
+        try {
+            await getState({});
+        } catch (caughtError) {
+            error = caughtError;
+        }
+
+        expect(error).to.be.instanceOf(TypeError);
     });
 });
