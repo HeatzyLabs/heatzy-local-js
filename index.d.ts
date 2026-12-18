@@ -6,6 +6,7 @@ export type PiloteProgramField = `p${1 | 2 | 3 | 4 | 5 | 6 | 7}_data${1 | 2 | 3 
 
 export interface DiscoveryOptions {
     listenAddress?: string;
+    broadcastAddresses?: string[];
     timeout?: number;
 }
 
