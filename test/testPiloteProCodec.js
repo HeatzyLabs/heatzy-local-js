@@ -50,6 +50,7 @@ describe('Pilote_Pro codec', () => {
         expect(PiloteProCodec.createControlRequest(10, {mode: 'eco'})).to.deep.equal(pilotePro.ecoModeControlRequest);
         expect(PiloteProCodec.createControlRequest(1, {timer_switch: true})).to.deep.equal(pilotePro.timerOnControlRequest);
         expect(PiloteProCodec.createControlRequest(1, {timer: true})).to.deep.equal(pilotePro.timerOnControlRequest);
+        expect(PiloteProCodec.createControlRequest(4, {com_temp: 70})).to.deep.equal(pilotePro.calibrationControlRequest);
         expect(PiloteProCodec.createControlRequest(9, {eco_temp: 160})).to.deep.equal(pilotePro.ecoTemperatureControlRequest);
         expect(PiloteProCodec.createControlRequest(11, {cft_temp: 240})).to.deep.equal(pilotePro.comfortTemperatureControlRequest);
         expect(PiloteProCodec.createControlRequest(1, {derog_mode: 3})).to.deep.equal(pilotePro.presenceDerogationControlRequest);

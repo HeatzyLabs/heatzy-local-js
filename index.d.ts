@@ -92,6 +92,8 @@ export type PiloteProCommand = {
     mode?: PiloteMode;
     timer?: boolean;
     timer_switch?: boolean;
+    /** Sensor calibration: 0 = -5 °C, 50 = neutral, 100 = +5 °C. */
+    com_temp?: number;
     cft_temp?: number;
     eco_temp?: number;
 } & Partial<Record<PiloteProgramField, number>>;
