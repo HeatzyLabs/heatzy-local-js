@@ -55,6 +55,12 @@ describe('Pilote_Pro codec', () => {
         expect(PiloteProCodec.createControlRequest(1, {derog_mode: 3})).to.deep.equal(pilotePro.presenceDerogationControlRequest);
     });
 
+    it('recreates captured program-table requests byte for byte', () => {
+        expect(PiloteProCodec.createControlRequest(11, {p1_data1: 0})).to.deep.equal(pilotePro.mondayProgramControlRequest);
+        expect(PiloteProCodec.createControlRequest(1, {p3_data1: 170})).to.deep.equal(pilotePro.wednesdayProgramControlRequest);
+        expect(PiloteProCodec.createControlRequest(2, {p4_data1: 85})).to.deep.equal(pilotePro.thursdayProgramControlRequest);
+    });
+
     it('rejects a payload with the C3 state length', () => {
         expect(() => PiloteProCodec.decodeState(Buffer.alloc(96))).to.throw('105 bytes');
     });

@@ -84,7 +84,7 @@ export interface PiloteProState {
     currentTemperature: number;
 }
 
-export interface PiloteProCommand {
+export type PiloteProCommand = {
     lock?: boolean;
     lock_switch?: boolean;
     derog_mode?: 0 | 1 | 2 | 3;
@@ -94,7 +94,7 @@ export interface PiloteProCommand {
     timer_switch?: boolean;
     cft_temp?: number;
     eco_temp?: number;
-}
+} & Partial<Record<PiloteProgramField, number>>;
 
 export type PiloteCommand = {
     mode?: PiloteMode;

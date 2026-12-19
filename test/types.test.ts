@@ -37,7 +37,8 @@ async function checkPublicTypes() {
         timer_switch: true,
         eco_temp: 160,
         derog_mode: 2,
-        derog_time: 30
+        derog_time: 30,
+        p1_data1: 0x55
     };
     const piloteProConfirmed: boolean = await sendCommand(pilotePro, piloteProCommand);
     await pilotePro.destroy();

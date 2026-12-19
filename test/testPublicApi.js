@@ -76,7 +76,7 @@ describe('Public API', function() {
                 product: {
                     key: 'a77a929fcf0d4631bc4f669080376891',
                     name: 'Pilote_Pro',
-                    status: 'known'
+                    status: 'supported'
                 }
             }
         ]);
