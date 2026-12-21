@@ -2,8 +2,9 @@ const EventEmitter = require('events');
 const sinon = require('sinon');
 const chai = require('chai');
 const expect = chai.expect;
-const {collectDevices, connectDevice, getState, sendCommand} = require('../lib/public-api');
+const {collectDevices, connectDevice, getCodec, getState, sendCommand} = require('../lib/public-api');
 const piloteSocC3 = require('./fixtures/pilote-soc-c3');
+const PiloteSocC3Codec = require('../lib/products/pilote-soc-c3');
 
 class FakeDiscovery extends EventEmitter {
     constructor(replies) {
@@ -53,7 +54,8 @@ describe('Public API', function() {
         const discovery = new FakeDiscovery([
             {id: 'first', ip: '192.168.1.10', data3: '46409c7f29d4411c85a3a46e5ee3703e'},
             {id: 'first', ip: '192.168.1.11', data3: '46409c7f29d4411c85a3a46e5ee3703e'},
-            {id: 'second', ip: '192.168.1.12', data3: 'a77a929fcf0d4631bc4f669080376891'}
+            {id: 'second', ip: '192.168.1.12', data3: 'a77a929fcf0d4631bc4f669080376891'},
+            {id: 'third', ip: '192.168.1.13', data3: '9dacde7ef459421eaf8dc4bea9385634'}
         ]);
 
         const devices = await collectDevices(discovery, 1);
@@ -78,9 +80,23 @@ describe('Public API', function() {
                     name: 'Pilote_Pro',
                     status: 'supported'
                 }
+            },
+            {
+                id: 'third',
+                ip: '192.168.1.13',
+                data3: '9dacde7ef459421eaf8dc4bea9385634',
+                product: {
+                    key: '9dacde7ef459421eaf8dc4bea9385634',
+                    name: "Elec'Pro",
+                    status: 'supported'
+                }
             }
         ]);
         expect(discovery.stopped).to.equal(true);
+    });
+
+    it("selects the Pilote codec for Elec'Pro", () => {
+        expect(getCodec({options: {productKey: '9dacde7ef459421eaf8dc4bea9385634'}})).to.equal(PiloteSocC3Codec);
     });
 
     it('connects and authenticates a device', async () => {
