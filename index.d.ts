@@ -79,8 +79,13 @@ export type PiloteProState = PiloteState & {
     cur_temp: number;
 };
 
+/** Aliases replace their datapoints only when their value is recognised. */
+export type PiloteAliasedState = Omit<PiloteState, 'lock_switch' | 'derog_mode' | 'timer_switch'> &
+    Partial<Pick<PiloteState, 'lock_switch' | 'derog_mode' | 'timer_switch'>> &
+    Pick<StateAliases, 'lock' | 'derogation' | 'programSwitch'>;
+
 export interface GetStateOptions {
-    /** Reserved for future state aliases; currently has no effect. */
+    /** Apply the aliases available for the product; defaults to false. */
     useAliases?: boolean;
 }
 
@@ -153,6 +158,8 @@ export class PiloteProCodec {
 export function discover(options?: DiscoveryOptions): Promise<DiscoveredDevice[]>;
 export function connect(ip: string, options?: DeviceOptions): Promise<GizwitsLanDevice>;
 export function connect(options: DeviceOptions & {ip: string}): Promise<GizwitsLanDevice>;
-export function getState(device: GizwitsLanDevice, options?: GetStateOptions): Promise<PiloteState | PiloteProState>;
+export function getState(device: GizwitsLanDevice, options: {useAliases: true}): Promise<PiloteAliasedState | PiloteProState>;
+export function getState(device: GizwitsLanDevice, options?: {useAliases?: false}): Promise<PiloteState | PiloteProState>;
+export function getState(device: GizwitsLanDevice, options: GetStateOptions): Promise<PiloteState | PiloteProState | PiloteAliasedState>;
 export function sendCommand(device: GizwitsLanDevice, command: PiloteCommand, options?: SendCommandOptions): Promise<boolean>;
 export function sendCommand(device: GizwitsLanDevice, command: PiloteProCommand, options?: SendCommandOptions): Promise<boolean>;

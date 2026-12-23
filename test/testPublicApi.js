@@ -145,8 +145,47 @@ describe('Public API', function() {
         expect(state.mode).to.equal('cft');
         expect(state.lock_switch).to.equal(0);
         expect(state.timer_switch).to.equal(0);
-        expect(await getState(device, {useAliases: true})).to.deep.equal(state);
         expect(await getState(device, {useAliases: false})).to.deep.equal(state);
+    });
+
+    it('applies available Pilote aliases while preserving all other datapoints', async () => {
+        const device = {
+            options: {productKey: '46409c7f29d4411c85a3a46e5ee3703e'},
+            readState: () => Promise.resolve({payload: piloteSocC3.stateReport.subarray(8)})
+        };
+        const original = await getState(device);
+        const {lock_switch, derog_mode, timer_switch, ...unchanged} = original;
+        expect(await getState(device, {useAliases: true})).to.deep.equal({
+            ...unchanged, lock: false, derogation: 'none', programSwitch: false
+        });
+        expect({lock_switch, derog_mode, timer_switch}).to.deep.equal({lock_switch: 0, derog_mode: 0, timer_switch: 0});
+        delete device.options;
+        expect(await getState(device, {useAliases: true})).to.deep.equal({
+            ...unchanged, lock: false, derogation: 'none', programSwitch: false
+        });
+    });
+
+    it('keeps Pilote Pro and products without alias modules unchanged', async () => {
+        const pro = {
+            options: {productKey: 'a77a929fcf0d4631bc4f669080376891'},
+            readState: () => Promise.resolve({payload: pilotePro.stopStatePayload})
+        };
+        expect(await getState(pro, {useAliases: true})).to.deep.equal(await getState(pro));
+        const elecPro = {
+            options: {productKey: '9dacde7ef459421eaf8dc4bea9385634'},
+            readState: () => Promise.resolve({payload: piloteSocC3.stateReport.subarray(8)})
+        };
+        expect(await getState(elecPro, {useAliases: true})).to.deep.equal(await getState(elecPro));
+    });
+
+    it('keeps unrecognised Pilote datapoint values while applying other aliases', async () => {
+        const payload = Buffer.from(piloteSocC3.stateReport.subarray(8));
+        payload[1 + 85] = 3;
+        const device = {readState: () => Promise.resolve({payload})};
+        const state = await getState(device, {useAliases: true});
+        expect(state.derog_mode).to.equal(3);
+        expect(state).not.to.have.property('derogation');
+        expect(state.lock).to.equal(false);
     });
 
     it('requires a connected device to read state', async () => {

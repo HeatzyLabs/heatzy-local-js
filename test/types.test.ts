@@ -27,9 +27,14 @@ async function checkPublicTypes() {
         p1_data1: 0x55
     };
     const confirmed: boolean = await sendCommand(device, command);
-    const state = await getState(device, {useAliases: true});
+    const state = await getState(device);
     const locked: number = state.lock_switch;
     const program: number = state.p1_data1;
+    const aliasState = await getState(device, {useAliases: true});
+    if ('lock' in aliasState) {
+        const aliasedLock: boolean | undefined = aliasState.lock;
+        void aliasedLock;
+    }
 
     const pilotePro = await connect({
         ip: '192.168.1.43',
