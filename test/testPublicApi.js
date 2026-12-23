@@ -185,13 +185,13 @@ describe('Public API', function() {
         expect(acknowledged).to.equal(true);
     });
 
-    it('confirms Pilote Pro aliases and datapoints by reading state', async () => {
+    it('confirms Pilote Pro datapoints by reading state', async () => {
         const device = new EventEmitter();
         device.options = {productKey: 'a77a929fcf0d4631bc4f669080376891'};
         device.sendP0Frame = () => Promise.resolve(true);
         device.readState = () => Promise.resolve({payload: pilotePro.ecoUnlockedStateReport.subarray(8)});
 
-        expect(await sendCommand(device, {lock: false, com_temp: 50, p1_data4: 170}, {responseTimeout: 1})).to.equal(true);
+        expect(await sendCommand(device, {lock_switch: false, com_temp: 50, p1_data4: 170}, {responseTimeout: 1})).to.equal(true);
     });
 
     it('warns but resolves when neither response nor state confirms a command', async () => {

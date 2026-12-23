@@ -41,7 +41,7 @@ describe('Pilote_Soc_C3 codec', () => {
     });
 
     it('encodes an eco and lock update with the two expected attribute flags', () => {
-        const payload = PiloteSocC3Codec.encodeControl({mode: 'eco', lock: true});
+        const payload = PiloteSocC3Codec.encodeControl({mode: 'eco', lock_switch: true});
 
         expect(payload[0]).to.equal(0x01);
         expect(payload.subarray(1, 13).toString('hex')).to.equal('008000000000000000000001');
@@ -64,14 +64,16 @@ describe('Pilote_Soc_C3 codec', () => {
         expect(payload[13 + 84]).to.equal(0x55);
     });
 
-    it('checks whether canonical controls and aliases were applied', () => {
+    it('checks whether datapoint controls were applied', () => {
         const state = PiloteSocC3Codec.decodeState(piloteSocC3.frostStateReport.subarray(8));
-        expect(PiloteSocC3Codec.isControlApplied(state, {mode: 'fro', lock: false, p1_data4: 85})).to.equal(true);
-        expect(PiloteSocC3Codec.isControlApplied(state, {lock: true})).to.equal(false);
+        expect(PiloteSocC3Codec.isControlApplied(state, {mode: 'fro', lock_switch: false, p1_data4: 85})).to.equal(true);
+        expect(PiloteSocC3Codec.isControlApplied(state, {lock_switch: true})).to.equal(false);
     });
 
     it('rejects an unknown mode and unsupported partial updates', () => {
         expect(() => PiloteSocC3Codec.encodeControl({mode: 'invalid'})).to.throw('Unsupported Pilote mode');
         expect(() => PiloteSocC3Codec.encodeControl({unknown: true})).to.throw('Unsupported Pilote control field');
+        expect(() => PiloteSocC3Codec.encodeControl({lock: true})).to.throw('Unsupported Pilote control field');
+        expect(() => PiloteSocC3Codec.encodeControl({timer: true})).to.throw('Unsupported Pilote control field');
     });
 });

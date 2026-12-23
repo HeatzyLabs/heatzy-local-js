@@ -3,6 +3,18 @@ import {EventEmitter} from 'events';
 export type PiloteMode = 'cft' | 'eco' | 'fro' | 'stop' | 'cft1' | 'cft2';
 export type PiloteProgramField = `p${1 | 2 | 3 | 4 | 5 | 6 | 7}_data${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12}`;
 
+/** Values shared by supported products when an alias is available. */
+export type Derogation = 'none' | 'boost' | 'vacation' | 'presence';
+export type ProgramDay = [number, number, number, number, number, number, number, number, number, number, number, number];
+export type WeeklyPrograms = [ProgramDay, ProgramDay, ProgramDay, ProgramDay, ProgramDay, ProgramDay, ProgramDay];
+export interface StateAliases {
+    lock?: boolean;
+    programSwitch?: boolean;
+    programs?: WeeklyPrograms;
+    derogation?: Derogation;
+    derogationTime?: number;
+}
+
 export interface DiscoveryOptions {
     listenAddress?: string;
     broadcastAddresses?: string[];
@@ -73,12 +85,10 @@ export interface GetStateOptions {
 }
 
 export type PiloteProCommand = {
-    lock?: boolean;
     lock_switch?: boolean;
     derog_mode?: 0 | 1 | 2 | 3;
     derog_time?: number;
     mode?: PiloteMode;
-    timer?: boolean;
     timer_switch?: boolean;
     /** Sensor calibration: 0 = -5 °C, 50 = neutral, 100 = +5 °C. */
     com_temp?: number;
@@ -88,9 +98,7 @@ export type PiloteProCommand = {
 
 export type PiloteCommand = {
     mode?: PiloteMode;
-    lock?: boolean;
     lock_switch?: boolean;
-    timer?: boolean;
     timer_switch?: boolean;
     derog_mode?: 0 | 1 | 2;
     derog_time?: number;

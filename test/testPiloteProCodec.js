@@ -32,16 +32,15 @@ describe('Pilote_Pro codec', () => {
         expect(state.eco_temp).to.equal(170);
     });
 
-    it('checks whether canonical controls and aliases were applied', () => {
+    it('checks whether datapoint controls were applied', () => {
         const state = PiloteProCodec.decodeState(pilotePro.ecoUnlockedStateReport.subarray(8));
-        expect(PiloteProCodec.isControlApplied(state, {mode: 'eco', lock: false, eco_temp: 170, com_temp: 50, p1_data4: 170})).to.equal(true);
-        expect(PiloteProCodec.isControlApplied(state, {lock: true})).to.equal(false);
+        expect(PiloteProCodec.isControlApplied(state, {mode: 'eco', lock_switch: false, eco_temp: 170, com_temp: 50, p1_data4: 170})).to.equal(true);
+        expect(PiloteProCodec.isControlApplied(state, {lock_switch: true})).to.equal(false);
     });
 
     it('recreates the captured lock and unlock control requests byte for byte', () => {
         expect(PiloteProCodec.createControlRequest(1, {lock_switch: false})).to.deep.equal(pilotePro.unlockControlRequest);
         expect(PiloteProCodec.createControlRequest(1, {lock_switch: true})).to.deep.equal(pilotePro.lockControlRequest);
-        expect(PiloteProCodec.createControlRequest(1, {lock: true})).to.deep.equal(pilotePro.lockControlRequest);
     });
 
     it('recreates the captured clear-derogation-mode request byte for byte', () => {
@@ -55,7 +54,6 @@ describe('Pilote_Pro codec', () => {
     it('recreates captured mode, timer and temperature requests byte for byte', () => {
         expect(PiloteProCodec.createControlRequest(10, {mode: 'eco'})).to.deep.equal(pilotePro.ecoModeControlRequest);
         expect(PiloteProCodec.createControlRequest(1, {timer_switch: true})).to.deep.equal(pilotePro.timerOnControlRequest);
-        expect(PiloteProCodec.createControlRequest(1, {timer: true})).to.deep.equal(pilotePro.timerOnControlRequest);
         expect(PiloteProCodec.createControlRequest(4, {com_temp: 70})).to.deep.equal(pilotePro.calibrationControlRequest);
         expect(PiloteProCodec.createControlRequest(9, {eco_temp: 160})).to.deep.equal(pilotePro.ecoTemperatureControlRequest);
         expect(PiloteProCodec.createControlRequest(11, {cft_temp: 240})).to.deep.equal(pilotePro.comfortTemperatureControlRequest);
@@ -74,6 +72,8 @@ describe('Pilote_Pro codec', () => {
 
     it('rejects unknown Pilote Pro controls and invalid values', () => {
         expect(() => PiloteProCodec.encodeControl({window_switch: true})).to.throw('Unsupported Pilote Pro control field');
+        expect(() => PiloteProCodec.encodeControl({lock: true})).to.throw('Unsupported Pilote Pro control field');
+        expect(() => PiloteProCodec.encodeControl({timer: true})).to.throw('Unsupported Pilote Pro control field');
         expect(() => PiloteProCodec.encodeControl({mode: 'invalid'})).to.throw('Unsupported Pilote Pro mode');
         expect(() => PiloteProCodec.encodeControl({eco_temp: 200})).to.throw('between 100 and 190');
     });

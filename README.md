@@ -106,23 +106,14 @@ Examples :
 
 ```js
 {mode: "cft"}       // also: eco, fro, stop, cft1, cft2
+{lock_switch: true}
+{timer_switch: true}
 {derog_mode: 0}
 {derog_time: 30}
 {p1_data1: 170}
 ```
 
 > Some data points are ignored by the API, obsolete or unused data points are thus not supported.
-
-### Using aliases
-
-Some data points can receive aliases.
-
-Examples :
-
-```js
-{lock: true}  // alias for lock_switch
-{timer: true} // alias for timer_switch
-```
 
 ## Command-line examples
 

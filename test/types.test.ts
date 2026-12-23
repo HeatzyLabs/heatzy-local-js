@@ -5,10 +5,12 @@ import {
     PiloteCommand,
     PiloteMode,
     PiloteProCommand,
+    StateAliases,
     sendCommand
 } from '..';
 
 async function checkPublicTypes() {
+    const aliases: StateAliases = {lock: true, programSwitch: false, derogation: 'vacation', derogationTime: 5};
     const devices = await discover({timeout: 1000});
     const firstDeviceIp: string | undefined = devices[0]?.ip;
 
@@ -21,7 +23,7 @@ async function checkPublicTypes() {
     const mode: PiloteMode = 'eco';
     const command: PiloteCommand = {
         mode,
-        lock: true,
+        lock_switch: true,
         p1_data1: 0x55
     };
     const confirmed: boolean = await sendCommand(device, command);
@@ -45,6 +47,7 @@ async function checkPublicTypes() {
     await pilotePro.destroy();
 
     void confirmed;
+    void aliases;
     void locked;
     void program;
     void piloteProConfirmed;
