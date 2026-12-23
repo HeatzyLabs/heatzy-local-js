@@ -7,29 +7,35 @@ describe('Pilote_Pro codec', () => {
     it('decodes the captured stopped state', () => {
         const state = PiloteProCodec.decodeState(pilotePro.stopStatePayload);
 
-        expect(state.action).to.equal(0x03);
-        expect(state.raw).to.have.length(105);
         expect(state.mode).to.equal('stop');
-        expect(state.lock).to.equal(false);
-        expect(state.timeWeek).to.equal(5);
-        expect(state.comfortTemperature).to.equal(210);
-        expect(state.ecoTemperature).to.equal(140);
-        expect(state.currentTemperature).to.equal(122);
-        expect(state.humidity).to.equal(85);
+        expect(state.lock_switch).to.equal(0);
+        expect(state.time_week).to.equal(5);
+        expect(state.com_temp).to.equal(50);
+        expect(state.cft_temp).to.equal(210);
+        expect(state.eco_temp).to.equal(140);
+        expect(state.cur_temp).to.equal(122);
+        expect(state.cur_humi).to.equal(85);
+        expect(state).not.to.have.property('lock');
+        for (let day = 1; day <= 7; day++) {
+            for (let block = 1; block <= 12; block++) {
+                const offset = 1 + (day - 1) * 12 + block - 1;
+                expect(state[`p${day}_data${block}`]).to.equal(pilotePro.stopStatePayload[1 + offset]);
+            }
+        }
     });
 
     it('decodes the captured unlocked eco notification', () => {
         const state = PiloteProCodec.decodeState(pilotePro.ecoUnlockedStateReport.subarray(8));
 
-        expect(state.action).to.equal(0x04);
         expect(state.mode).to.equal('eco');
-        expect(state.lock).to.equal(false);
-        expect(state.ecoTemperature).to.equal(170);
-        expect(state.activeStatus).to.equal(19);
+        expect(state.lock_switch).to.equal(0);
+        expect(state.eco_temp).to.equal(170);
     });
 
-    it('decodes the programmed four half-hour modes', () => {
-        expect(PiloteProCodec.decodeProgramByte(0xaa)).to.deep.equal(['fro', 'fro', 'fro', 'fro']);
+    it('checks whether canonical controls and aliases were applied', () => {
+        const state = PiloteProCodec.decodeState(pilotePro.ecoUnlockedStateReport.subarray(8));
+        expect(PiloteProCodec.isControlApplied(state, {mode: 'eco', lock: false, eco_temp: 170, com_temp: 50, p1_data4: 170})).to.equal(true);
+        expect(PiloteProCodec.isControlApplied(state, {lock: true})).to.equal(false);
     });
 
     it('recreates the captured lock and unlock control requests byte for byte', () => {

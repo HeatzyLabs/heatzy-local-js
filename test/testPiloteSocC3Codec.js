@@ -7,29 +7,33 @@ describe('Pilote_Soc_C3 codec', () => {
     it('decodes the captured automatic cft state report', () => {
         const state = PiloteSocC3Codec.decodeState(piloteSocC3.stateReport.subarray(8));
 
-        expect(state.action).to.equal(0x04);
         expect(state.mode).to.equal('cft');
-        expect(state.derogTime).to.equal(7);
-        expect(state.timeWeek).to.equal(4);
-        expect(state.timeHour).to.equal(36);
-        expect(state.raw).to.have.length(96);
+        expect(state.derog_time).to.equal(7);
+        expect(state.time_week).to.equal(4);
+        expect(state.time_hour).to.equal(36);
+        expect(state.lock_switch).to.equal(0);
+        expect(state).not.to.have.property('lock');
+        for (let day = 1; day <= 7; day++) {
+            for (let block = 1; block <= 12; block++) {
+                const offset = 1 + (day - 1) * 12 + block - 1;
+                expect(state[`p${day}_data${block}`]).to.equal(piloteSocC3.stateReport[9 + offset]);
+            }
+        }
     });
 
     it('decodes the captured frost state report', () => {
         const state = PiloteSocC3Codec.decodeState(piloteSocC3.frostStateReport.subarray(8));
 
-        expect(state.action).to.equal(0x04);
         expect(state.mode).to.equal('fro');
-        expect(state.timeHour).to.equal(37);
+        expect(state.time_hour).to.equal(37);
     });
 
     it('decodes the state read locally from the Pilote', () => {
         const state = PiloteSocC3Codec.decodeState(piloteSocC3.localFrostStateReport.subarray(8));
 
         expect(piloteSocC3.localReadRequest.toString('hex')).to.equal('000000030400009002');
-        expect(state.action).to.equal(0x03);
         expect(state.mode).to.equal('fro');
-        expect(state.timeHour).to.equal(37);
+        expect(state.time_hour).to.equal(37);
     });
 
     it('recreates the validated frost control request byte for byte', () => {
@@ -60,9 +64,10 @@ describe('Pilote_Soc_C3 codec', () => {
         expect(payload[13 + 84]).to.equal(0x55);
     });
 
-    it('decodes and encodes the four half-hour modes in a program byte', () => {
-        expect(PiloteSocC3Codec.decodeProgramByte(0x55)).to.deep.equal(['eco', 'eco', 'eco', 'eco']);
-        expect(PiloteSocC3Codec.encodeProgramByte(['cft', 'cft', 'eco', 'eco'])).to.equal(0x50);
+    it('checks whether canonical controls and aliases were applied', () => {
+        const state = PiloteSocC3Codec.decodeState(piloteSocC3.frostStateReport.subarray(8));
+        expect(PiloteSocC3Codec.isControlApplied(state, {mode: 'fro', lock: false, p1_data4: 85})).to.equal(true);
+        expect(PiloteSocC3Codec.isControlApplied(state, {lock: true})).to.equal(false);
     });
 
     it('rejects an unknown mode and unsupported partial updates', () => {

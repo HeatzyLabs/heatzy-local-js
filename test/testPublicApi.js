@@ -4,6 +4,7 @@ const chai = require('chai');
 const expect = chai.expect;
 const {collectDevices, connectDevice, getCodec, getState, sendCommand} = require('../lib/public-api');
 const piloteSocC3 = require('./fixtures/pilote-soc-c3');
+const pilotePro = require('./fixtures/pilote-pro');
 const PiloteSocC3Codec = require('../lib/products/pilote-soc-c3');
 
 class FakeDiscovery extends EventEmitter {
@@ -142,8 +143,10 @@ describe('Public API', function() {
         const state = await getState(device);
 
         expect(state.mode).to.equal('cft');
-        expect(state.lock).to.equal(false);
-        expect(state.timer).to.equal(false);
+        expect(state.lock_switch).to.equal(0);
+        expect(state.timer_switch).to.equal(0);
+        expect(await getState(device, {useAliases: true})).to.deep.equal(state);
+        expect(await getState(device, {useAliases: false})).to.deep.equal(state);
     });
 
     it('requires a connected device to read state', async () => {
@@ -180,6 +183,15 @@ describe('Public API', function() {
         const acknowledged = await sendCommand(device, {mode: 'fro'}, {responseTimeout: 1});
 
         expect(acknowledged).to.equal(true);
+    });
+
+    it('confirms Pilote Pro aliases and datapoints by reading state', async () => {
+        const device = new EventEmitter();
+        device.options = {productKey: 'a77a929fcf0d4631bc4f669080376891'};
+        device.sendP0Frame = () => Promise.resolve(true);
+        device.readState = () => Promise.resolve({payload: pilotePro.ecoUnlockedStateReport.subarray(8)});
+
+        expect(await sendCommand(device, {lock: false, com_temp: 50, p1_data4: 170}, {responseTimeout: 1})).to.equal(true);
     });
 
     it('warns but resolves when neither response nor state confirms a command', async () => {

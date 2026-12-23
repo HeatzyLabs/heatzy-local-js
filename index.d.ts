@@ -1,7 +1,6 @@
 import {EventEmitter} from 'events';
 
 export type PiloteMode = 'cft' | 'eco' | 'fro' | 'stop' | 'cft1' | 'cft2';
-export type PiloteProgramMode = 'cft' | 'eco' | 'fro' | 'stop';
 export type PiloteProgramField = `p${1 | 2 | 3 | 4 | 5 | 6 | 7}_data${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12}`;
 
 export interface DiscoveryOptions {
@@ -44,44 +43,33 @@ export interface RawStateResponse {
     payload: Buffer;
 }
 
-export interface PiloteState {
-    action: number | null;
-    raw: Buffer;
+export type PiloteState = Record<PiloteProgramField, number> & {
     mode: PiloteMode | undefined;
-    programs: PiloteProgramMode[][][];
-    derogMode: number;
-    derogTime: number;
-    lock: boolean;
-    timeWeek: number;
-    timeHour: number;
-    timeMinute: number;
-    timer: boolean;
-}
+    derog_mode: number;
+    derog_time: number;
+    lock_switch: number;
+    time_week: number;
+    time_hour: number;
+    time_min: number;
+    timer_switch: number;
+};
 
-export interface PiloteProState {
-    action: number | null;
-    raw: Buffer;
-    mode: PiloteMode | undefined;
-    programs: PiloteProgramMode[][][];
-    derogMode: number;
-    derogTime: number;
-    lock: boolean;
-    timeWeek: number;
-    timeHour: number;
-    timeMinute: number;
-    timer: boolean;
-    boost: boolean;
-    boostTime: number;
+export type PiloteProState = PiloteState & {
+    boost_switch: number;
+    boost_time: number;
     data1: number;
     data2: number;
-    calibration: number;
-    windowDetection: boolean;
-    comfortTemperature: number;
-    temperatureStep: number;
-    ecoTemperature: number;
-    activeStatus: number;
-    humidity: number;
-    currentTemperature: number;
+    com_temp: number;
+    window_switch: number;
+    cft_temp: number;
+    eco_temp: number;
+    cur_humi: number;
+    cur_temp: number;
+};
+
+export interface GetStateOptions {
+    /** Reserved for future state aliases; currently has no effect. */
+    useAliases?: boolean;
 }
 
 export type PiloteProCommand = {
@@ -145,8 +133,6 @@ export class PiloteSocC3Codec {
     static encodeControl(update: PiloteCommand): Buffer;
     static createControlRequest(sequence: number, update: PiloteCommand): Buffer;
     static isControlApplied(state: PiloteState, update: PiloteCommand): boolean;
-    static decodeProgramByte(value: number): PiloteProgramMode[];
-    static encodeProgramByte(modes: PiloteProgramMode[]): number;
 }
 
 export class PiloteProCodec {
@@ -154,12 +140,11 @@ export class PiloteProCodec {
     static encodeControl(update: PiloteProCommand): Buffer;
     static createControlRequest(sequence: number, update: PiloteProCommand): Buffer;
     static isControlApplied(state: PiloteProState, update: PiloteProCommand): boolean;
-    static decodeProgramByte(value: number): PiloteProgramMode[];
 }
 
 export function discover(options?: DiscoveryOptions): Promise<DiscoveredDevice[]>;
 export function connect(ip: string, options?: DeviceOptions): Promise<GizwitsLanDevice>;
 export function connect(options: DeviceOptions & {ip: string}): Promise<GizwitsLanDevice>;
-export function getState(device: GizwitsLanDevice): Promise<PiloteState | PiloteProState>;
+export function getState(device: GizwitsLanDevice, options?: GetStateOptions): Promise<PiloteState | PiloteProState>;
 export function sendCommand(device: GizwitsLanDevice, command: PiloteCommand, options?: SendCommandOptions): Promise<boolean>;
 export function sendCommand(device: GizwitsLanDevice, command: PiloteProCommand, options?: SendCommandOptions): Promise<boolean>;
