@@ -123,8 +123,13 @@ export type PiloteCommand = {
     time_hour?: number;
 } & Partial<Record<PiloteProgramField, number>>;
 
+export type WritableCommandAliases = Pick<StateAliases, 'lock' | 'programSwitch'>;
+export type PiloteCommandAliases = PiloteCommand & WritableCommandAliases;
+export type PiloteProCommandAliases = PiloteProCommand & WritableCommandAliases;
+
 export interface SendCommandOptions {
     responseTimeout?: number;
+    useAliases?: boolean;
 }
 
 export class GizwitsLanDevice extends EventEmitter {
@@ -174,3 +179,4 @@ export function getState(device: GizwitsLanDevice, options?: {useAliases?: false
 export function getState(device: GizwitsLanDevice, options: GetStateOptions): Promise<PiloteState | PiloteProState | PiloteAliasedState | PiloteProAliasedState>;
 export function sendCommand(device: GizwitsLanDevice, command: PiloteCommand, options?: SendCommandOptions): Promise<boolean>;
 export function sendCommand(device: GizwitsLanDevice, command: PiloteProCommand, options?: SendCommandOptions): Promise<boolean>;
+export function sendCommand(device: GizwitsLanDevice, command: PiloteCommandAliases | PiloteProCommandAliases, options: SendCommandOptions & {useAliases: true}): Promise<boolean>;

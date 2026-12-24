@@ -248,6 +248,41 @@ describe('Public API', function() {
         expect(await sendCommand(device, {lock_switch: false, com_temp: 50, p1_data4: 170}, {responseTimeout: 1})).to.equal(true);
     });
 
+    it('expands writable aliases before encoding and confirming a Pilote command', async () => {
+        const device = new EventEmitter();
+        let sentFrame;
+        device.sendP0Frame = frame => {sentFrame = frame; return Promise.resolve(true);};
+        device.readState = () => Promise.resolve({payload: piloteSocC3.stateReport.subarray(8)});
+
+        expect(await sendCommand(device, {lock: false, programSwitch: false, mode: 'cft'},
+            {useAliases: true, responseTimeout: 1})).to.equal(true);
+        expect(sentFrame.subarray(13, 25)).to.deep.equal(PiloteSocC3Codec.encodeControl({lock_switch: false, timer_switch: false, mode: 'cft'}).subarray(1, 13));
+    });
+
+    it('expands writable aliases for Pilote Pro and rejects conflicting or read-only aliases', async () => {
+        const device = new EventEmitter();
+        device.options = {productKey: 'a77a929fcf0d4631bc4f669080376891'};
+        let sentFrame;
+        device.sendP0Frame = frame => {sentFrame = frame; return Promise.resolve(true);};
+        device.readState = () => Promise.resolve({payload: pilotePro.stopStatePayload});
+
+        expect(await sendCommand(device, {lock: false, programSwitch: false},
+            {useAliases: true, responseTimeout: 1})).to.equal(true);
+        expect(sentFrame.subarray(13, 26).toString('hex')).to.equal('00220000000000000000000000');
+        try {
+            await sendCommand(device, {lock: true, lock_switch: false}, {useAliases: true});
+            throw new Error('Expected a conflict');
+        } catch (error) {
+            expect(error.message).to.contain('Conflicting values');
+        }
+        try {
+            await sendCommand(device, {localTime: '18:30'}, {useAliases: true});
+            throw new Error('Expected a read-only alias error');
+        } catch (error) {
+            expect(error.message).to.contain('not writable');
+        }
+    });
+
     it('warns but resolves when neither response nor state confirms a command', async () => {
         const device = new EventEmitter();
         device.sendP0Frame = () => Promise.resolve(true);

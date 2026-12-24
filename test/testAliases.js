@@ -33,6 +33,9 @@ describe('Shared alias contract', () => {
         expect(isValidAlias('toString', 'anything')).to.equal(false);
         expect(Object.isFrozen(ALIAS_DEFINITIONS)).to.equal(true);
         expect(Object.isFrozen(ALIAS_DEFINITIONS.derogation.values)).to.equal(true);
+        expect(ALIAS_DEFINITIONS.lock.writable).to.equal(true);
+        expect(ALIAS_DEFINITIONS.programSwitch.writable).to.equal(true);
+        expect(ALIAS_DEFINITIONS.localTime.writable).to.equal(false);
     });
 
     it('accepts local times in 24-hour HH:MM format', () => {

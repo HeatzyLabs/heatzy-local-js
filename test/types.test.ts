@@ -27,6 +27,7 @@ async function checkPublicTypes() {
         p1_data1: 0x55
     };
     const confirmed: boolean = await sendCommand(device, command);
+    const aliasesConfirmed: boolean = await sendCommand(device, {lock: true, programSwitch: false}, {useAliases: true});
     const state = await getState(device);
     const locked: number = state.lock_switch;
     const program: number = state.p1_data1;
@@ -56,6 +57,7 @@ async function checkPublicTypes() {
     await pilotePro.destroy();
 
     void confirmed;
+    void aliasesConfirmed;
     void aliases;
     void locked;
     void program;
