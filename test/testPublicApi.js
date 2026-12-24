@@ -279,7 +279,7 @@ describe('Public API', function() {
             await sendCommand(device, {localTime: '18:30'}, {useAliases: true});
             throw new Error('Expected a read-only alias error');
         } catch (error) {
-            expect(error.message).to.contain('not writable');
+            expect(error.message).to.contain('not supported');
         }
     });
 

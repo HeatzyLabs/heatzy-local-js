@@ -1,7 +1,15 @@
 const {expect} = require('chai');
-const {applyAliases} = require('../lib/products/pilote-pro-aliases');
+const {applyAliases, toCommand} = require('../lib/products/pilote-pro-aliases');
 
 describe('Pilote_Pro aliases', () => {
+    it('converts supported command aliases and rejects localTime writes', () => {
+        expect(toCommand({derogation: 'presence', derogationTime: 30, dayOfWeek: 5,
+            programSwitch: true, lock: false})).to.deep.equal({
+            derog_mode: 3, derog_time: 30, time_week: 5,
+            timer_switch: true, lock_switch: false
+        });
+        expect(() => toCommand({localTime: '18:30'})).to.throw('not supported');
+    });
     it('replaces supported datapoints including time_week', () => {
         const state = {mode: 'eco', cur_mode: 'fro', lock_switch: 1, timer_switch: 0,
             derog_mode: 3, derog_time: 30, time_hour: 37, time_week: 4};

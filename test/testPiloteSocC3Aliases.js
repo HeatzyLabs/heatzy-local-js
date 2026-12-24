@@ -1,7 +1,22 @@
 const {expect} = require('chai');
-const {applyAliases} = require('../lib/products/pilote-soc-c3-aliases');
+const {applyAliases, toCommand} = require('../lib/products/pilote-soc-c3-aliases');
 
 describe('Pilote_Soc_C3 aliases', () => {
+    it('converts command aliases to canonical datapoints', () => {
+        const programs = Array.from({length: 7}, () => Array(12).fill(85));
+        expect(toCommand({lock: true, programSwitch: false, derogation: 'boost',
+            derogationTime: 30, dayOfWeek: 4, localTime: '18:30', programs})).to.include({
+            lock_switch: true, timer_switch: false, derog_mode: 2, derog_time: 30,
+            time_week: 4, time_hour: 37, p1_data1: 85, p7_data12: 85
+        });
+        expect(Object.keys(toCommand({programs}))).to.have.length(84);
+        expect(() => toCommand({derogation: 'presence'})).to.throw('Unsupported Pilote derogation');
+        for (const [value, slot] of [['00:00', 0], ['18:15', 36], ['18:29', 36],
+            ['18:30', 37], ['18:59', 37], ['23:59', 47]]) {
+            expect(toCommand({localTime: value})).to.deep.equal({time_hour: slot});
+        }
+        expect(() => toCommand({programs, p7_data12: 0})).to.throw('Conflicting values');
+    });
     it('replaces recognised datapoints without mutating the original state', () => {
         const state = {mode: 'eco', lock_switch: 1, derog_mode: 2, timer_switch: 0, p1_data1: 85};
         expect(applyAliases(state)).to.deep.equal({

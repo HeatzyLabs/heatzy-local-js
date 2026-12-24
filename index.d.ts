@@ -123,9 +123,9 @@ export type PiloteCommand = {
     time_hour?: number;
 } & Partial<Record<PiloteProgramField, number>>;
 
-export type WritableCommandAliases = Pick<StateAliases, 'lock' | 'programSwitch'>;
+export type WritableCommandAliases = Pick<StateAliases, 'lock' | 'programSwitch' | 'programs' | 'derogation' | 'derogationTime' | 'localTime' | 'dayOfWeek'>;
 export type PiloteCommandAliases = PiloteCommand & WritableCommandAliases;
-export type PiloteProCommandAliases = PiloteProCommand & WritableCommandAliases;
+export type PiloteProCommandAliases = PiloteProCommand & Omit<WritableCommandAliases, 'localTime'>;
 
 export interface SendCommandOptions {
     responseTimeout?: number;
