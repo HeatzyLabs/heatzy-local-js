@@ -90,6 +90,10 @@ export type PiloteAliasedState = Omit<PiloteState, 'lock_switch' | 'derog_mode' 
     Partial<Pick<PiloteState, 'lock_switch' | 'derog_mode' | 'derog_time' | 'timer_switch' | 'time_hour' | 'time_week' | PiloteProgramField>> &
     Pick<StateAliases, 'lock' | 'derogation' | 'derogationTime' | 'programSwitch' | 'programs' | 'localTime' | 'dayOfWeek'>;
 
+export type PiloteProAliasedState = Omit<PiloteProState, 'lock_switch' | 'derog_mode' | 'derog_time' | 'timer_switch' | 'time_hour' | 'time_week' | PiloteProgramField> &
+    Partial<Pick<PiloteProState, 'lock_switch' | 'derog_mode' | 'derog_time' | 'timer_switch' | 'time_hour' | 'time_week' | PiloteProgramField>> &
+    Pick<StateAliases, 'lock' | 'derogation' | 'derogationTime' | 'programSwitch' | 'programs' | 'localTime' | 'dayOfWeek'>;
+
 export interface GetStateOptions {
     /** Apply the aliases available for the product; defaults to false. */
     useAliases?: boolean;
@@ -165,8 +169,8 @@ export class PiloteProCodec {
 export function discover(options?: DiscoveryOptions): Promise<DiscoveredDevice[]>;
 export function connect(ip: string, options?: DeviceOptions): Promise<GizwitsLanDevice>;
 export function connect(options: DeviceOptions & {ip: string}): Promise<GizwitsLanDevice>;
-export function getState(device: GizwitsLanDevice, options: {useAliases: true}): Promise<PiloteAliasedState | PiloteProState>;
+export function getState(device: GizwitsLanDevice, options: {useAliases: true}): Promise<PiloteAliasedState | PiloteProAliasedState>;
 export function getState(device: GizwitsLanDevice, options?: {useAliases?: false}): Promise<PiloteState | PiloteProState>;
-export function getState(device: GizwitsLanDevice, options: GetStateOptions): Promise<PiloteState | PiloteProState | PiloteAliasedState>;
+export function getState(device: GizwitsLanDevice, options: GetStateOptions): Promise<PiloteState | PiloteProState | PiloteAliasedState | PiloteProAliasedState>;
 export function sendCommand(device: GizwitsLanDevice, command: PiloteCommand, options?: SendCommandOptions): Promise<boolean>;
 export function sendCommand(device: GizwitsLanDevice, command: PiloteProCommand, options?: SendCommandOptions): Promise<boolean>;

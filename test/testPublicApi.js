@@ -173,12 +173,19 @@ describe('Public API', function() {
         });
     });
 
-    it('keeps Pilote Pro and products without alias modules unchanged', async () => {
+    it('applies Pilote Pro aliases and leaves products without alias modules unchanged', async () => {
         const pro = {
             options: {productKey: 'a77a929fcf0d4631bc4f669080376891'},
             readState: () => Promise.resolve({payload: pilotePro.stopStatePayload})
         };
-        expect(await getState(pro, {useAliases: true})).to.deep.equal(await getState(pro));
+        const rawPro = await getState(pro);
+        const aliasedPro = await getState(pro, {useAliases: true});
+        expect(aliasedPro).to.include({mode: 'stop', cur_mode: 'stop', lock: false,
+            derogation: 'none', derogationTime: 0, programSwitch: false,
+            localTime: '16:00', dayOfWeek: 5});
+        expect(aliasedPro.programs).to.have.length(7);
+        expect(aliasedPro).not.to.have.property('lock_switch');
+        expect(rawPro).to.have.property('lock_switch', 0);
         const elecPro = {
             options: {productKey: '9dacde7ef459421eaf8dc4bea9385634'},
             readState: () => Promise.resolve({payload: piloteSocC3.stateReport.subarray(8)})
