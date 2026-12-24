@@ -51,4 +51,24 @@ describe('Shared alias contract', () => {
         for (let day = 1; day <= 7; day++) expect(isValidAlias('dayOfWeek', day)).to.equal(true);
         for (const day of [0, 8, 1.5, '1']) expect(isValidAlias('dayOfWeek', day)).to.equal(false);
     });
+
+    it('validates temperature aliases in Celsius with one decimal place', () => {
+        for (const [alias, min, max] of [
+            ['comfortTemp', 15, 30],
+            ['ecoTemp', 10, 19],
+            ['currentTemp', 0, 50],
+            ['compensation', -5, 5]
+        ]) {
+            for (const value of [min, min + 0.1, max - 0.1, max]) {
+                expect(isValidAlias(alias, value), `${alias}: ${value}`).to.equal(true);
+            }
+            for (const value of [min - 0.1, max + 0.1, min + 0.05, '15', NaN, Infinity]) {
+                expect(isValidAlias(alias, value), `${alias}: ${value}`).to.equal(false);
+            }
+        }
+        expect(ALIAS_DEFINITIONS.currentTemp.writable).to.equal(false);
+        for (const alias of ['comfortTemp', 'ecoTemp', 'compensation']) {
+            expect(ALIAS_DEFINITIONS[alias].writable).to.equal(true);
+        }
+    });
 });

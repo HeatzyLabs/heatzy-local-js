@@ -18,6 +18,13 @@ export interface StateAliases {
     localTime?: string;
     /** Day number reported by the device, from 1 to 7. */
     dayOfWeek?: DayOfWeek;
+    /** Temperatures in degrees Celsius, with 0.1 °C precision. */
+    comfortTemp?: number;
+    ecoTemp?: number;
+    /** Read-only room temperature in degrees Celsius. */
+    currentTemp?: number;
+    /** Signed sensor calibration offset in degrees Celsius. */
+    compensation?: number;
 }
 
 export interface DiscoveryOptions {
