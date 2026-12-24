@@ -153,6 +153,7 @@ export class GizwitsLanDevice extends EventEmitter {
     retrieveData(): Promise<RawStateResponse>;
     sendP0Frame(frame: Buffer): Promise<boolean>;
     on(event: 'data', listener: (response: RawStateResponse) => void): this;
+    on(event: 'stateReport', listener: (response: RawStateResponse) => void): this;
     on(event: 'connected' | 'disconnected', listener: () => void): this;
     on(event: 'error', listener: (error: Error) => void): this;
 }
@@ -185,6 +186,10 @@ export function connect(options: DeviceOptions & {ip: string}): Promise<GizwitsL
 export function getState(device: GizwitsLanDevice, options: {useAliases: true}): Promise<PiloteAliasedState | PiloteProAliasedState>;
 export function getState(device: GizwitsLanDevice, options?: {useAliases?: false}): Promise<PiloteState | PiloteProState>;
 export function getState(device: GizwitsLanDevice, options: GetStateOptions): Promise<PiloteState | PiloteProState | PiloteAliasedState | PiloteProAliasedState>;
+/** Listen for spontaneous state reports. Returns an idempotent unsubscribe function. */
+export function subscribe(device: GizwitsLanDevice, callback: (state: PiloteState | PiloteProState) => void, options?: {useAliases?: false}): () => void;
+export function subscribe(device: GizwitsLanDevice, callback: (state: PiloteAliasedState | PiloteProAliasedState) => void, options: {useAliases: true}): () => void;
+export function subscribe(device: GizwitsLanDevice, callback: (state: PiloteState | PiloteProState | PiloteAliasedState | PiloteProAliasedState) => void, options: GetStateOptions): () => void;
 export function sendCommand(device: GizwitsLanDevice, command: PiloteCommand, options?: SendCommandOptions): Promise<boolean>;
 export function sendCommand(device: GizwitsLanDevice, command: PiloteProCommand, options?: SendCommandOptions): Promise<boolean>;
 export function sendCommand(device: GizwitsLanDevice, command: PiloteCommandAliases | PiloteProCommandAliases, options: SendCommandOptions & {useAliases: true}): Promise<boolean>;

@@ -148,11 +148,14 @@ describe('Gizwits LAN Device Test', function() {
         const device = new GizwitsLanDevice('127.0.0.1');
 
         const received = new Promise(resolve => device.on('data', resolve));
+        const spontaneous = new Promise(resolve => device.on('stateReport', resolve));
         await device.connect();
         testServer.sendToAll(piloteSocC3.stateReport);
 
         const data = await received;
+        const report = await spontaneous;
         try {
+            expect(report).to.equal(data);
             expect(data.payload).to.be.instanceOf(Buffer);
             expect(data.payload.length).to.equal(97);
             expect(data.payload[0]).to.equal(0x04);

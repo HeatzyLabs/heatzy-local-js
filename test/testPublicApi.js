@@ -2,7 +2,7 @@ const EventEmitter = require('events');
 const sinon = require('sinon');
 const chai = require('chai');
 const expect = chai.expect;
-const {collectDevices, connectDevice, getCodec, getState, sendCommand} = require('../lib/public-api');
+const {collectDevices, connectDevice, getCodec, getState, subscribe, sendCommand} = require('../lib/public-api');
 const piloteSocC3 = require('./fixtures/pilote-soc-c3');
 const pilotePro = require('./fixtures/pilote-pro');
 const PiloteSocC3Codec = require('../lib/products/pilote-soc-c3');
@@ -212,6 +212,47 @@ describe('Public API', function() {
         }
 
         expect(error).to.be.instanceOf(TypeError);
+    });
+
+    it('subscribes to spontaneous states without affecting explicit reads or other listeners', () => {
+        const device = new EventEmitter();
+        device.options = {productKey: 'a77a929fcf0d4631bc4f669080376891'};
+        const states = [];
+        let rawReports = 0;
+        device.on('stateReport', () => rawReports++);
+        const unsubscribe = subscribe(device, state => states.push(state), {useAliases: true});
+
+        device.emit('data', {payload: pilotePro.stopStatePayload});
+        expect(states).to.have.length(0);
+        device.emit('stateReport', {payload: pilotePro.stopStatePayload});
+        expect(states).to.have.length(1);
+        expect(states[0]).to.include({mode: 'stop', comfortTemp: 21, ecoTemp: 14,
+            currentTemp: 12.2, compensation: 0});
+        expect(states[0]).not.to.have.property('cft_temp');
+
+        device.emit('disconnected');
+        device.emit('connected');
+        device.emit('stateReport', {payload: pilotePro.stopStatePayload});
+        expect(states).to.have.length(2);
+
+        unsubscribe();
+        unsubscribe();
+        device.emit('stateReport', {payload: pilotePro.stopStatePayload});
+        expect(states).to.have.length(2);
+        expect(rawReports).to.equal(3);
+    });
+
+    it('subscribes with raw datapoints by default and validates its arguments', () => {
+        expect(require('..').subscribe).to.equal(subscribe);
+        const device = new EventEmitter();
+        const states = [];
+        subscribe(device, state => states.push(state));
+        device.emit('stateReport', {payload: piloteSocC3.stateReport.subarray(8)});
+        expect(states[0]).to.include({mode: 'cft', lock_switch: 0});
+        expect(states[0]).not.to.have.property('lock');
+        expect(() => subscribe({}, () => {})).to.throw(TypeError);
+        expect(() => subscribe(device, null)).to.throw(TypeError);
+        expect(() => subscribe(device, () => {}, {useAliases: 'yes'})).to.throw(TypeError);
     });
 
     it('sends a command and resolves when the Pilote responds', async () => {

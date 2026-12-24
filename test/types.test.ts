@@ -6,6 +6,7 @@ import {
     PiloteMode,
     PiloteProCommand,
     StateAliases,
+    subscribe,
     sendCommand
 } from '..';
 
@@ -19,6 +20,18 @@ async function checkPublicTypes() {
         autoReconnect: true
     });
     device.on('disconnected', () => undefined);
+    const unsubscribe = subscribe(device, state => {
+        const mode: PiloteMode | undefined = state.mode;
+        void mode;
+    });
+    const unsubscribeAliases = subscribe(device, state => {
+        if ('lock' in state) {
+            const lock: boolean | undefined = state.lock;
+            void lock;
+        }
+    }, {useAliases: true});
+    unsubscribe();
+    unsubscribeAliases();
 
     const mode: PiloteMode = 'eco';
     const command: PiloteCommand = {
