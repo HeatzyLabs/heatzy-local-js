@@ -5,6 +5,7 @@ export type PiloteProgramField = `p${1 | 2 | 3 | 4 | 5 | 6 | 7}_data${1 | 2 | 3 
 
 /** Values shared by supported products when an alias is available. */
 export type Derogation = 'none' | 'boost' | 'vacation' | 'presence';
+export type DayOfWeek = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export type ProgramDay = [number, number, number, number, number, number, number, number, number, number, number, number];
 export type WeeklyPrograms = [ProgramDay, ProgramDay, ProgramDay, ProgramDay, ProgramDay, ProgramDay, ProgramDay];
 export interface StateAliases {
@@ -13,6 +14,10 @@ export interface StateAliases {
     programs?: WeeklyPrograms;
     derogation?: Derogation;
     derogationTime?: number;
+    /** Device-local time in 24-hour HH:MM format, without a date or timezone. */
+    localTime?: string;
+    /** Day number reported by the device, from 1 to 7. */
+    dayOfWeek?: DayOfWeek;
 }
 
 export interface DiscoveryOptions {
@@ -62,11 +67,11 @@ export type PiloteState = Record<PiloteProgramField, number> & {
     lock_switch: number;
     time_week: number;
     time_hour: number;
-    time_min: number;
     timer_switch: number;
 };
 
 export type PiloteProState = PiloteState & {
+    time_min: number;
     boost_switch: number;
     boost_time: number;
     data1: number;
@@ -80,9 +85,9 @@ export type PiloteProState = PiloteState & {
 };
 
 /** Aliases replace their datapoints only when their value is recognised. */
-export type PiloteAliasedState = Omit<PiloteState, 'lock_switch' | 'derog_mode' | 'timer_switch'> &
-    Partial<Pick<PiloteState, 'lock_switch' | 'derog_mode' | 'timer_switch'>> &
-    Pick<StateAliases, 'lock' | 'derogation' | 'programSwitch'>;
+export type PiloteAliasedState = Omit<PiloteState, 'lock_switch' | 'derog_mode' | 'derog_time' | 'timer_switch' | 'time_hour' | 'time_week' | PiloteProgramField> &
+    Partial<Pick<PiloteState, 'lock_switch' | 'derog_mode' | 'derog_time' | 'timer_switch' | 'time_hour' | 'time_week' | PiloteProgramField>> &
+    Pick<StateAliases, 'lock' | 'derogation' | 'derogationTime' | 'programSwitch' | 'programs' | 'localTime' | 'dayOfWeek'>;
 
 export interface GetStateOptions {
     /** Apply the aliases available for the product; defaults to false. */
@@ -109,7 +114,6 @@ export type PiloteCommand = {
     derog_time?: number;
     time_week?: number;
     time_hour?: number;
-    time_min?: number;
 } & Partial<Record<PiloteProgramField, number>>;
 
 export interface SendCommandOptions {

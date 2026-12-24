@@ -10,7 +10,7 @@ import {
 } from '..';
 
 async function checkPublicTypes() {
-    const aliases: StateAliases = {lock: true, programSwitch: false, derogation: 'vacation', derogationTime: 5};
+    const aliases: StateAliases = {lock: true, programSwitch: false, derogation: 'vacation', derogationTime: 5, localTime: '18:30', dayOfWeek: 4};
     const devices = await discover({timeout: 1000});
     const firstDeviceIp: string | undefined = devices[0]?.ip;
 
@@ -34,6 +34,10 @@ async function checkPublicTypes() {
     if ('lock' in aliasState) {
         const aliasedLock: boolean | undefined = aliasState.lock;
         void aliasedLock;
+    }
+    if ('programs' in aliasState && aliasState.programs) {
+        const firstProgram: number = aliasState.programs[0][0];
+        void firstProgram;
     }
 
     const pilotePro = await connect({

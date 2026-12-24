@@ -29,9 +29,23 @@ describe('Shared alias contract', () => {
     });
 
     it('rejects undefined aliases and keeps definitions immutable', () => {
-        expect(isValidAlias('localTime', '12:00')).to.equal(false);
+        expect(isValidAlias('currentMode', 'eco')).to.equal(false);
         expect(isValidAlias('toString', 'anything')).to.equal(false);
         expect(Object.isFrozen(ALIAS_DEFINITIONS)).to.equal(true);
         expect(Object.isFrozen(ALIAS_DEFINITIONS.derogation.values)).to.equal(true);
+    });
+
+    it('accepts local times in 24-hour HH:MM format', () => {
+        for (const value of ['00:00', '18:30', '23:59']) {
+            expect(isValidAlias('localTime', value)).to.equal(true);
+        }
+        for (const value of ['24:00', '12:60', '9:00', '12:00:00', 1200]) {
+            expect(isValidAlias('localTime', value)).to.equal(false);
+        }
+    });
+
+    it('accepts day numbers from 1 to 7', () => {
+        for (let day = 1; day <= 7; day++) expect(isValidAlias('dayOfWeek', day)).to.equal(true);
+        for (const day of [0, 8, 1.5, '1']) expect(isValidAlias('dayOfWeek', day)).to.equal(false);
     });
 });

@@ -154,14 +154,22 @@ describe('Public API', function() {
             readState: () => Promise.resolve({payload: piloteSocC3.stateReport.subarray(8)})
         };
         const original = await getState(device);
-        const {lock_switch, derog_mode, timer_switch, ...unchanged} = original;
+        const {lock_switch, derog_mode, derog_time, timer_switch, time_hour, time_week, ...unchanged} = original;
+        const programs = Array.from({length: 7}, (_day, day) =>
+            Array.from({length: 12}, (_block, block) => {
+                const field = `p${day + 1}_data${block + 1}`;
+                const value = unchanged[field];
+                delete unchanged[field];
+                return value;
+            })
+        );
         expect(await getState(device, {useAliases: true})).to.deep.equal({
-            ...unchanged, lock: false, derogation: 'none', programSwitch: false
+            ...unchanged, lock: false, derogation: 'none', derogationTime: 7, programSwitch: false, localTime: '18:00', dayOfWeek: 4, programs
         });
-        expect({lock_switch, derog_mode, timer_switch}).to.deep.equal({lock_switch: 0, derog_mode: 0, timer_switch: 0});
+        expect({lock_switch, derog_mode, derog_time, timer_switch, time_hour, time_week}).to.deep.equal({lock_switch: 0, derog_mode: 0, derog_time: 7, timer_switch: 0, time_hour: 36, time_week: 4});
         delete device.options;
         expect(await getState(device, {useAliases: true})).to.deep.equal({
-            ...unchanged, lock: false, derogation: 'none', programSwitch: false
+            ...unchanged, lock: false, derogation: 'none', derogationTime: 7, programSwitch: false, localTime: '18:00', dayOfWeek: 4, programs
         });
     });
 
