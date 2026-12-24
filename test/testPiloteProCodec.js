@@ -8,6 +8,7 @@ describe('Pilote_Pro codec', () => {
         const state = PiloteProCodec.decodeState(pilotePro.stopStatePayload);
 
         expect(state.mode).to.equal('stop');
+        expect(state.cur_mode).to.equal('stop');
         expect(state.lock_switch).to.equal(0);
         expect(state.time_week).to.equal(5);
         expect(state.com_temp).to.equal(50);
@@ -28,8 +29,27 @@ describe('Pilote_Pro codec', () => {
         const state = PiloteProCodec.decodeState(pilotePro.ecoUnlockedStateReport.subarray(8));
 
         expect(state.mode).to.equal('eco');
+        expect(state.cur_mode).to.equal('eco');
         expect(state.lock_switch).to.equal(0);
         expect(state.eco_temp).to.equal(170);
+    });
+
+    it('decodes the actual mode independently from the configured mode', () => {
+        const comfort = PiloteProCodec.decodeState(pilotePro.comfortStateReport.subarray(12));
+        const frost = PiloteProCodec.decodeState(pilotePro.frostStateReport.subarray(8));
+        const boost = PiloteProCodec.decodeState(pilotePro.boostAfterFrostStateReport.subarray(8));
+        expect(comfort.cur_mode).to.equal('cft');
+        expect(frost.cur_mode).to.equal('fro');
+        expect(boost.mode).to.equal('cft');
+        expect(boost.cur_mode).to.equal('fro');
+    });
+
+    it('uses the expected encoding for the remaining modes and unknown values', () => {
+        const state = Buffer.from(pilotePro.stopStatePayload);
+        for (const [value, expected] of [[0x41, 'cft1'], [0x51, 'cft2'], [0x61, undefined]]) {
+            state[102] = value; // The fixture includes an action byte before the state.
+            expect(PiloteProCodec.decodeState(state).cur_mode).to.equal(expected);
+        }
     });
 
     it('checks whether datapoint controls were applied', () => {
@@ -58,6 +78,13 @@ describe('Pilote_Pro codec', () => {
         expect(PiloteProCodec.createControlRequest(9, {eco_temp: 160})).to.deep.equal(pilotePro.ecoTemperatureControlRequest);
         expect(PiloteProCodec.createControlRequest(11, {cft_temp: 240})).to.deep.equal(pilotePro.comfortTemperatureControlRequest);
         expect(PiloteProCodec.createControlRequest(1, {derog_mode: 3})).to.deep.equal(pilotePro.presenceDerogationControlRequest);
+    });
+
+    it('encodes the captured weekday control and rejects time_hour writes', () => {
+        const cloud = Buffer.from('000000037600009001000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000', 'hex');
+        expect(PiloteProCodec.encodeControl({time_week: 3})).to.deep.equal(cloud.subarray(8));
+        expect(() => PiloteProCodec.encodeControl({time_week: 0})).to.throw(RangeError);
+        expect(() => PiloteProCodec.encodeControl({time_hour: 24})).to.throw('Unsupported Pilote Pro control field');
     });
 
     it('recreates captured program-table requests byte for byte', () => {

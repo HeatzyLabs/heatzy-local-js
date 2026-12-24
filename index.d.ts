@@ -71,6 +71,7 @@ export type PiloteState = Record<PiloteProgramField, number> & {
 };
 
 export type PiloteProState = PiloteState & {
+    cur_mode: PiloteMode | undefined;
     time_min: number;
     boost_switch: number;
     boost_time: number;
@@ -100,6 +101,8 @@ export type PiloteProCommand = {
     derog_time?: number;
     mode?: PiloteMode;
     timer_switch?: boolean;
+    time_week?: number;
+    // time_hour?: number; // Writing is disabled until the Pro encoding is verified.
     /** Sensor calibration: 0 = -5 °C, 50 = neutral, 100 = +5 °C. */
     com_temp?: number;
     cft_temp?: number;
