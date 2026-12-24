@@ -97,9 +97,9 @@ export type PiloteAliasedState = Omit<PiloteState, 'lock_switch' | 'derog_mode' 
     Partial<Pick<PiloteState, 'lock_switch' | 'derog_mode' | 'derog_time' | 'timer_switch' | 'time_hour' | 'time_week' | PiloteProgramField>> &
     Pick<StateAliases, 'lock' | 'derogation' | 'derogationTime' | 'programSwitch' | 'programs' | 'localTime' | 'dayOfWeek'>;
 
-export type PiloteProAliasedState = Omit<PiloteProState, 'lock_switch' | 'derog_mode' | 'derog_time' | 'timer_switch' | 'time_hour' | 'time_week' | PiloteProgramField> &
-    Partial<Pick<PiloteProState, 'lock_switch' | 'derog_mode' | 'derog_time' | 'timer_switch' | 'time_hour' | 'time_week' | PiloteProgramField>> &
-    Pick<StateAliases, 'lock' | 'derogation' | 'derogationTime' | 'programSwitch' | 'programs' | 'localTime' | 'dayOfWeek'>;
+export type PiloteProAliasedState = Omit<PiloteProState, 'lock_switch' | 'derog_mode' | 'derog_time' | 'timer_switch' | 'time_hour' | 'time_week' | 'cft_temp' | 'eco_temp' | 'cur_temp' | 'com_temp' | PiloteProgramField> &
+    Partial<Pick<PiloteProState, 'lock_switch' | 'derog_mode' | 'derog_time' | 'timer_switch' | 'time_hour' | 'time_week' | 'cft_temp' | 'eco_temp' | 'cur_temp' | 'com_temp' | PiloteProgramField>> &
+    Pick<StateAliases, 'lock' | 'derogation' | 'derogationTime' | 'programSwitch' | 'programs' | 'localTime' | 'dayOfWeek' | 'comfortTemp' | 'ecoTemp' | 'currentTemp' | 'compensation'>;
 
 export interface GetStateOptions {
     /** Apply the aliases available for the product; defaults to false. */
@@ -132,7 +132,8 @@ export type PiloteCommand = {
 
 export type WritableCommandAliases = Pick<StateAliases, 'lock' | 'programSwitch' | 'programs' | 'derogation' | 'derogationTime' | 'localTime' | 'dayOfWeek'>;
 export type PiloteCommandAliases = PiloteCommand & WritableCommandAliases;
-export type PiloteProCommandAliases = PiloteProCommand & Omit<WritableCommandAliases, 'localTime'>;
+export type PiloteProCommandAliases = PiloteProCommand & Omit<WritableCommandAliases, 'localTime'> &
+    Pick<StateAliases, 'comfortTemp' | 'ecoTemp' | 'compensation'>;
 
 export interface SendCommandOptions {
     responseTimeout?: number;

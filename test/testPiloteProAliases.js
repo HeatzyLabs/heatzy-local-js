@@ -36,4 +36,27 @@ describe('Pilote_Pro aliases', () => {
     it('preserves time_week when its value is outside the documented range', () => {
         expect(applyAliases({time_week: 8})).to.deep.equal({time_week: 8});
     });
+
+    it('converts temperatures and calibration without changing the raw state', () => {
+        const state = {cft_temp: 215, eco_temp: 170, cur_temp: 122, com_temp: 30};
+        expect(applyAliases(state)).to.deep.equal({
+            comfortTemp: 21.5, ecoTemp: 17, currentTemp: 12.2, compensation: -2
+        });
+        expect(state).to.deep.equal({cft_temp: 215, eco_temp: 170, cur_temp: 122, com_temp: 30});
+        expect(applyAliases({com_temp: 0})).to.deep.equal({compensation: -5});
+        expect(applyAliases({com_temp: 50})).to.deep.equal({compensation: 0});
+        expect(applyAliases({com_temp: 100})).to.deep.equal({compensation: 5});
+        expect(applyAliases({cur_temp: 'invalid'})).to.deep.equal({cur_temp: 'invalid'});
+    });
+
+    it('encodes writable temperature aliases and rejects currentTemp writes', () => {
+        expect(toCommand({comfortTemp: 21.5, ecoTemp: 17, compensation: -2})).to.deep.equal({
+            cft_temp: 215, eco_temp: 170, com_temp: 30
+        });
+        expect(toCommand({compensation: -5})).to.deep.equal({com_temp: 0});
+        expect(toCommand({compensation: 0})).to.deep.equal({com_temp: 50});
+        expect(toCommand({compensation: 5})).to.deep.equal({com_temp: 100});
+        expect(() => toCommand({currentTemp: 20})).to.throw('not writable');
+        expect(() => toCommand({comfortTemp: 21.55})).to.throw('Invalid value');
+    });
 });
