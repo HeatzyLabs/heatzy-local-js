@@ -42,8 +42,8 @@ async function checkPublicTypes() {
     const confirmed: boolean = await sendCommand(device, command);
     const aliasesConfirmed: boolean = await sendCommand(device, {lock: true, programSwitch: false, localTime: '18:30'}, {useAliases: true});
     const state = await getState(device);
-    const locked: number = state.lock_switch;
-    const program: number = state.p1_data1;
+    const locked: number | undefined = 'lock_switch' in state ? state.lock_switch : undefined;
+    const program: number | undefined = 'p1_data1' in state ? state.p1_data1 : undefined;
     const aliasState = await getState(device, {useAliases: true});
     if ('lock' in aliasState) {
         const aliasedLock: boolean | undefined = aliasState.lock;

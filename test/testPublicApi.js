@@ -6,6 +6,7 @@ const {collectDevices, connectDevice, getCodec, getState, subscribe, sendCommand
 const piloteSocC3 = require('./fixtures/pilote-soc-c3');
 const pilotePro = require('./fixtures/pilote-pro');
 const PiloteSocC3Codec = require('../lib/products/pilote-soc-c3');
+const GlowShineCodec = require('../lib/products/glow-shine');
 
 class FakeDiscovery extends EventEmitter {
     constructor(replies) {
@@ -98,6 +99,26 @@ describe('Public API', function() {
 
     it("selects the Pilote codec for Elec'Pro", () => {
         expect(getCodec({options: {productKey: '9dacde7ef459421eaf8dc4bea9385634'}})).to.equal(PiloteSocC3Codec);
+    });
+
+    it('recognizes Glow and Shine and does not decode them as a Pilote', async () => {
+        const discovery = new FakeDiscovery([
+            {id: 'glow', ip: '192.168.1.14', data3: 'cffa0df68a52449085c5d1e72c2f6bb0'},
+            {id: 'shine', ip: '192.168.1.15', data3: '2884feb88e0b4f30b75ea5572276a102'}
+        ]);
+        const devices = await collectDevices(discovery, 1);
+        expect(devices.map(device => device.product.name)).to.deep.equal(['Glow', 'Shine']);
+        expect(devices.every(device => device.product.status === 'known')).to.equal(true);
+        for (const productKey of devices.map(device => device.product.key)) {
+            const device = {options: {productKey}, readState: async () => ({payload: Buffer.alloc(96)})};
+            expect(getCodec(device)).to.equal(GlowShineCodec);
+            try {
+                await getState(device);
+                throw new Error('Expected an unsupported decoding error');
+            } catch (error) {
+                expect(error.message).to.contain('Glow and Shine state payload must contain 103 bytes');
+            }
+        }
     });
 
     it('connects and authenticates a device', async () => {

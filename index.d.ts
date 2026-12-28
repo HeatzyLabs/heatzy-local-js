@@ -77,6 +77,15 @@ export type PiloteState = Record<PiloteProgramField, number> & {
     timer_switch: number;
 };
 
+/** Glow state fields decoded so far; the other datapoints are not yet mapped. */
+export interface GlowShineState extends Record<PiloteProgramField, number> {
+    mode: 'cft' | 'eco' | 'fro' | 'stop';
+    on_off: 0 | 1;
+    cur_mode: number;
+    derog_mode: number;
+    derog_time: number;
+}
+
 export type PiloteProState = PiloteState & {
     cur_mode: PiloteMode | undefined;
     time_min: number;
@@ -183,13 +192,13 @@ export class PiloteProCodec {
 export function discover(options?: DiscoveryOptions): Promise<DiscoveredDevice[]>;
 export function connect(ip: string, options?: DeviceOptions): Promise<GizwitsLanDevice>;
 export function connect(options: DeviceOptions & {ip: string}): Promise<GizwitsLanDevice>;
-export function getState(device: GizwitsLanDevice, options: {useAliases: true}): Promise<PiloteAliasedState | PiloteProAliasedState>;
-export function getState(device: GizwitsLanDevice, options?: {useAliases?: false}): Promise<PiloteState | PiloteProState>;
-export function getState(device: GizwitsLanDevice, options: GetStateOptions): Promise<PiloteState | PiloteProState | PiloteAliasedState | PiloteProAliasedState>;
+export function getState(device: GizwitsLanDevice, options: {useAliases: true}): Promise<PiloteAliasedState | PiloteProAliasedState | GlowShineState>;
+export function getState(device: GizwitsLanDevice, options?: {useAliases?: false}): Promise<PiloteState | PiloteProState | GlowShineState>;
+export function getState(device: GizwitsLanDevice, options: GetStateOptions): Promise<PiloteState | PiloteProState | PiloteAliasedState | PiloteProAliasedState | GlowShineState>;
 /** Listen for spontaneous state reports. Returns an idempotent unsubscribe function. */
-export function subscribe(device: GizwitsLanDevice, callback: (state: PiloteState | PiloteProState) => void, options?: {useAliases?: false}): () => void;
-export function subscribe(device: GizwitsLanDevice, callback: (state: PiloteAliasedState | PiloteProAliasedState) => void, options: {useAliases: true}): () => void;
-export function subscribe(device: GizwitsLanDevice, callback: (state: PiloteState | PiloteProState | PiloteAliasedState | PiloteProAliasedState) => void, options: GetStateOptions): () => void;
+export function subscribe(device: GizwitsLanDevice, callback: (state: PiloteState | PiloteProState | GlowShineState) => void, options?: {useAliases?: false}): () => void;
+export function subscribe(device: GizwitsLanDevice, callback: (state: PiloteAliasedState | PiloteProAliasedState | GlowShineState) => void, options: {useAliases: true}): () => void;
+export function subscribe(device: GizwitsLanDevice, callback: (state: PiloteState | PiloteProState | PiloteAliasedState | PiloteProAliasedState | GlowShineState) => void, options: GetStateOptions): () => void;
 export function sendCommand(device: GizwitsLanDevice, command: PiloteCommand, options?: SendCommandOptions): Promise<boolean>;
 export function sendCommand(device: GizwitsLanDevice, command: PiloteProCommand, options?: SendCommandOptions): Promise<boolean>;
 export function sendCommand(device: GizwitsLanDevice, command: PiloteCommandAliases | PiloteProCommandAliases, options: SendCommandOptions & {useAliases: true}): Promise<boolean>;
