@@ -87,6 +87,10 @@ export interface GlowShineState extends Record<PiloteProgramField, number> {
     derog_time: number;
 }
 
+export type GlowShineAliasedState = Omit<GlowShineState, 'LOCK_C' | 'derog_mode' | 'derog_time' | PiloteProgramField> &
+    Partial<Pick<GlowShineState, 'LOCK_C' | 'derog_mode' | 'derog_time' | PiloteProgramField>> &
+    Pick<StateAliases, 'lock' | 'programSwitch' | 'programs' | 'derogation' | 'derogationTime'>;
+
 export type PiloteProState = PiloteState & {
     cur_mode: PiloteMode | undefined;
     time_min: number;
@@ -153,6 +157,7 @@ export type WritableCommandAliases = Pick<StateAliases, 'lock' | 'programSwitch'
 export type PiloteCommandAliases = PiloteCommand & WritableCommandAliases;
 export type PiloteProCommandAliases = PiloteProCommand & Omit<WritableCommandAliases, 'localTime'> &
     Pick<StateAliases, 'comfortTemp' | 'ecoTemp' | 'compensation'>;
+export type GlowShineCommandAliases = GlowShineCommand & Pick<StateAliases, 'lock' | 'programSwitch' | 'programs' | 'derogation' | 'derogationTime'>;
 
 export interface SendCommandOptions {
     responseTimeout?: number;
@@ -202,14 +207,14 @@ export class PiloteProCodec {
 export function discover(options?: DiscoveryOptions): Promise<DiscoveredDevice[]>;
 export function connect(ip: string, options?: DeviceOptions): Promise<GizwitsLanDevice>;
 export function connect(options: DeviceOptions & {ip: string}): Promise<GizwitsLanDevice>;
-export function getState(device: GizwitsLanDevice, options: {useAliases: true}): Promise<PiloteAliasedState | PiloteProAliasedState | GlowShineState>;
+export function getState(device: GizwitsLanDevice, options: {useAliases: true}): Promise<PiloteAliasedState | PiloteProAliasedState | GlowShineAliasedState>;
 export function getState(device: GizwitsLanDevice, options?: {useAliases?: false}): Promise<PiloteState | PiloteProState | GlowShineState>;
-export function getState(device: GizwitsLanDevice, options: GetStateOptions): Promise<PiloteState | PiloteProState | PiloteAliasedState | PiloteProAliasedState | GlowShineState>;
+export function getState(device: GizwitsLanDevice, options: GetStateOptions): Promise<PiloteState | PiloteProState | PiloteAliasedState | PiloteProAliasedState | GlowShineState | GlowShineAliasedState>;
 /** Listen for spontaneous state reports. Returns an idempotent unsubscribe function. */
 export function subscribe(device: GizwitsLanDevice, callback: (state: PiloteState | PiloteProState | GlowShineState) => void, options?: {useAliases?: false}): () => void;
-export function subscribe(device: GizwitsLanDevice, callback: (state: PiloteAliasedState | PiloteProAliasedState | GlowShineState) => void, options: {useAliases: true}): () => void;
-export function subscribe(device: GizwitsLanDevice, callback: (state: PiloteState | PiloteProState | PiloteAliasedState | PiloteProAliasedState | GlowShineState) => void, options: GetStateOptions): () => void;
+export function subscribe(device: GizwitsLanDevice, callback: (state: PiloteAliasedState | PiloteProAliasedState | GlowShineAliasedState) => void, options: {useAliases: true}): () => void;
+export function subscribe(device: GizwitsLanDevice, callback: (state: PiloteState | PiloteProState | PiloteAliasedState | PiloteProAliasedState | GlowShineState | GlowShineAliasedState) => void, options: GetStateOptions): () => void;
 export function sendCommand(device: GizwitsLanDevice, command: PiloteCommand, options?: SendCommandOptions): Promise<boolean>;
 export function sendCommand(device: GizwitsLanDevice, command: PiloteProCommand, options?: SendCommandOptions): Promise<boolean>;
 export function sendCommand(device: GizwitsLanDevice, command: GlowShineCommand, options?: SendCommandOptions): Promise<boolean>;
-export function sendCommand(device: GizwitsLanDevice, command: PiloteCommandAliases | PiloteProCommandAliases, options: SendCommandOptions & {useAliases: true}): Promise<boolean>;
+export function sendCommand(device: GizwitsLanDevice, command: PiloteCommandAliases | PiloteProCommandAliases | GlowShineCommandAliases, options: SendCommandOptions & {useAliases: true}): Promise<boolean>;

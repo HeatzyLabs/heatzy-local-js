@@ -324,6 +324,30 @@ describe('Public API', function() {
         expect(sentFrame[26 + 11]).to.equal(170);
     });
 
+    it('applies Glow and Shine aliases to reads, subscriptions and commands', async () => {
+        for (const productKey of ['cffa0df68a52449085c5d1e72c2f6bb0', '2884feb88e0b4f30b75ea5572276a102']) {
+            const device = new EventEmitter();
+            device.options = {productKey};
+            const payload = Buffer.alloc(104);
+            payload[0] = 4;
+            payload[97] = 2;
+            payload[101] = 1;
+            payload[103] = 10;
+            device.readState = async () => ({payload});
+            device.sendP0Frame = async () => true;
+            const state = await getState(device, {useAliases: true});
+            expect(state).to.include({lock: true, programSwitch: false, derogation: 'vacation', derogationTime: 10});
+            expect(state.programs).to.have.length(7);
+            let emitted;
+            const unsubscribe = subscribe(device, value => {emitted = value;}, {useAliases: true});
+            device.emit('stateReport', {payload});
+            expect(emitted).to.deep.equal(state);
+            unsubscribe();
+            expect(await sendCommand(device, {lock: true, derogation: 'vacation'},
+                {useAliases: true, responseTimeout: 1})).to.equal(true);
+        }
+    });
+
     it('expands writable aliases before encoding and confirming a Pilote command', async () => {
         const device = new EventEmitter();
         let sentFrame;
