@@ -80,6 +80,23 @@ describe('Pilote_Pro codec', () => {
         expect(PiloteProCodec.createControlRequest(1, {derog_mode: 3})).to.deep.equal(pilotePro.presenceDerogationControlRequest);
     });
 
+    it('encodes comfort and eco temperatures as two-byte big-endian values', () => {
+        const request = PiloteProCodec.encodeControl({cft_temp: 300, eco_temp: 190});
+        const values = request.subarray(14);
+        expect(values.subarray(97, 101).toString('hex')).to.equal('012c00be');
+        expect(request[1]).to.equal(0x18);
+        expect(() => PiloteProCodec.encodeControl({cft_temp: 301})).to.throw(RangeError);
+        expect(() => PiloteProCodec.encodeControl({eco_temp: 99})).to.throw(RangeError);
+    });
+
+    it('decodes a comfort temperature above 255 without changing the eco temperature', () => {
+        const payload = Buffer.from(pilotePro.stopStatePayload);
+        payload.writeUInt16BE(300, 1 + 97);
+        const state = PiloteProCodec.decodeState(payload);
+        expect(state.cft_temp).to.equal(300);
+        expect(state.eco_temp).to.equal(140);
+    });
+
     it('encodes the captured weekday control and rejects time_hour writes', () => {
         const cloud = Buffer.from('000000037600009001000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000', 'hex');
         expect(PiloteProCodec.encodeControl({time_week: 3})).to.deep.equal(cloud.subarray(8));
