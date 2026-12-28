@@ -82,6 +82,7 @@ export interface GlowShineState extends Record<PiloteProgramField, number> {
     mode: 'cft' | 'eco' | 'fro' | 'stop';
     on_off: 0 | 1;
     cur_mode: number;
+    LOCK_C: number;
     derog_mode: number;
     derog_time: number;
 }
@@ -138,6 +139,15 @@ export type PiloteCommand = {
     time_week?: number;
     time_hour?: number;
 } & Partial<Record<PiloteProgramField, number>>;
+
+/** Datapoints currently supported for Glow and Shine commands. */
+export type GlowShineCommand = Partial<Record<PiloteProgramField, number>> & {
+    on_off?: 0 | 1 | boolean;
+    LOCK_C?: 0 | 1 | boolean;
+    mode?: 'cft' | 'eco' | 'fro' | 'stop';
+    derog_mode?: number;
+    derog_time?: number;
+};
 
 export type WritableCommandAliases = Pick<StateAliases, 'lock' | 'programSwitch' | 'programs' | 'derogation' | 'derogationTime' | 'localTime' | 'dayOfWeek'>;
 export type PiloteCommandAliases = PiloteCommand & WritableCommandAliases;
@@ -201,4 +211,5 @@ export function subscribe(device: GizwitsLanDevice, callback: (state: PiloteAlia
 export function subscribe(device: GizwitsLanDevice, callback: (state: PiloteState | PiloteProState | PiloteAliasedState | PiloteProAliasedState | GlowShineState) => void, options: GetStateOptions): () => void;
 export function sendCommand(device: GizwitsLanDevice, command: PiloteCommand, options?: SendCommandOptions): Promise<boolean>;
 export function sendCommand(device: GizwitsLanDevice, command: PiloteProCommand, options?: SendCommandOptions): Promise<boolean>;
+export function sendCommand(device: GizwitsLanDevice, command: GlowShineCommand, options?: SendCommandOptions): Promise<boolean>;
 export function sendCommand(device: GizwitsLanDevice, command: PiloteCommandAliases | PiloteProCommandAliases, options: SendCommandOptions & {useAliases: true}): Promise<boolean>;

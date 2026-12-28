@@ -310,6 +310,20 @@ describe('Public API', function() {
         expect(await sendCommand(device, {lock_switch: false, com_temp: 50, p1_data4: 170}, {responseTimeout: 1})).to.equal(true);
     });
 
+    it('sends a Glow program command and confirms it by reading state', async () => {
+        const device = new EventEmitter();
+        device.options = {productKey: 'cffa0df68a52449085c5d1e72c2f6bb0'};
+        let sentFrame;
+        device.sendP0Frame = frame => {sentFrame = frame; return Promise.resolve(true);};
+        const payload = Buffer.alloc(104);
+        payload[0] = 4;
+        payload[12] = 170;
+        device.readState = () => Promise.resolve({payload});
+        expect(await sendCommand(device, {p1_data1: 170}, {responseTimeout: 1})).to.equal(true);
+        expect(sentFrame.subarray(0, 8).toString('hex')).to.equal('000000037c000093');
+        expect(sentFrame[26 + 11]).to.equal(170);
+    });
+
     it('expands writable aliases before encoding and confirming a Pilote command', async () => {
         const device = new EventEmitter();
         let sentFrame;
