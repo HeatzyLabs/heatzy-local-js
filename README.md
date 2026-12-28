@@ -25,8 +25,8 @@ make another Heatzy product compatible.
 | Pilote (4th generation / `Pilote_Soc_C3`) | `46409c7f29d4411c85a3a46e5ee3703e` | **Compatible** _tested_ |
 | Elec'Pro (BLE)                            | `9dacde7ef459421eaf8dc4bea9385634` | **Compatible**          |
 | Pilote Pro                                | `a77a929fcf0d4631bc4f669080376891` | **Compatible** _tested_ |
-| Glow (BLE)                                | `cffa0df68a52449085c5d1e72c2f6bb0` | **To be added**         |
-| Shine                                     | `2884feb88e0b4f30b75ea5572276a102` | **To be added**         |
+| Glow (BLE)                                | `cffa0df68a52449085c5d1e72c2f6bb0` | **Compatible** _tested_ |
+| Shine                                     | `2884feb88e0b4f30b75ea5572276a102` | **Compatible**          |
 
 ## Install
 
@@ -105,12 +105,24 @@ Commands use the same data point model as HTTP API.
 Examples :
 
 ```js
-{mode: "cft"}       // also: eco, fro, stop, cft1, cft2
-{lock_switch: true}
-{timer_switch: true}
-{derog_mode: 0}
-{derog_time: 30}
-{p1_data1: 170}
+{
+  mode: "cft";
+} // also: eco, fro, stop, cft1, cft2
+{
+  lock_switch: true;
+}
+{
+  timer_switch: true;
+}
+{
+  derog_mode: 0;
+}
+{
+  derog_time: 30;
+}
+{
+  p1_data1: 170;
+}
 ```
 
 > Some data points are ignored by the API, obsolete or unused data points are thus not supported.
