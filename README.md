@@ -30,13 +30,10 @@ make another Heatzy product compatible.
 
 ## Install
 
-> This package will get published as a npm package once it is tested and stable.
-
-For the alpha version, install it from a local checkout:
+Install the [npm package](https://www.npmjs.com/package/@heatzy/local) from your Node.js project directory:
 
 ```bash
-# From the project that will use the library
-npm install /path/to/local-API/node-api
+npm install @heatzy/local
 ```
 
 ## API

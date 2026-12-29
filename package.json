@@ -1,6 +1,19 @@
 {
   "name": "@heatzy/local",
   "version": "0.3.0",
+  "description": "Control Heatzy devices and read their status over the local network.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/heatzy-labs/heatzy-local-js.git"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "lib/",
+    "example/",
+    "PROTOCOL.md"
+  ],
   "dependencies": {
     "buffer-reader": "^0.1.0",
     "debug": "^4.3.4",
