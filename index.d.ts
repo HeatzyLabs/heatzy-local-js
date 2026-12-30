@@ -81,15 +81,22 @@ export type PiloteState = Record<PiloteProgramField, number> & {
 export interface GlowShineState extends Record<PiloteProgramField, number> {
     mode: 'cft' | 'eco' | 'fro' | 'stop';
     on_off: 0 | 1;
+    cft_tempL: number;
+    cft_tempH: number;
+    eco_tempL: number;
+    eco_tempH: number;
+    cur_tempL: number;
+    cur_tempH: number;
     cur_mode: number;
     LOCK_C: number;
+    com_temp: number;
     derog_mode: number;
     derog_time: number;
 }
 
-export type GlowShineAliasedState = Omit<GlowShineState, 'LOCK_C' | 'derog_mode' | 'derog_time' | PiloteProgramField> &
-    Partial<Pick<GlowShineState, 'LOCK_C' | 'derog_mode' | 'derog_time' | PiloteProgramField>> &
-    Pick<StateAliases, 'lock' | 'programSwitch' | 'programs' | 'derogation' | 'derogationTime'>;
+export type GlowShineAliasedState = Omit<GlowShineState, 'LOCK_C' | 'derog_mode' | 'derog_time' | 'cft_tempL' | 'cft_tempH' | 'eco_tempL' | 'eco_tempH' | 'cur_tempL' | 'cur_tempH' | PiloteProgramField> &
+    Partial<Pick<GlowShineState, 'LOCK_C' | 'derog_mode' | 'derog_time' | 'cft_tempL' | 'cft_tempH' | 'eco_tempL' | 'eco_tempH' | 'cur_tempL' | 'cur_tempH' | PiloteProgramField>> &
+    Pick<StateAliases, 'lock' | 'programSwitch' | 'programs' | 'derogation' | 'derogationTime' | 'comfortTemp' | 'ecoTemp' | 'currentTemp'>;
 
 export type PiloteProState = PiloteState & {
     cur_mode: PiloteMode | undefined;
@@ -151,13 +158,18 @@ export type GlowShineCommand = Partial<Record<PiloteProgramField, number>> & {
     mode?: 'cft' | 'eco' | 'fro' | 'stop';
     derog_mode?: number;
     derog_time?: number;
+    cft_tempL?: number;
+    cft_tempH?: number;
+    eco_tempL?: number;
+    eco_tempH?: number;
+    com_temp?: number;
 };
 
 export type WritableCommandAliases = Pick<StateAliases, 'lock' | 'programSwitch' | 'programs' | 'derogation' | 'derogationTime' | 'localTime' | 'dayOfWeek'>;
 export type PiloteCommandAliases = PiloteCommand & WritableCommandAliases;
 export type PiloteProCommandAliases = PiloteProCommand & Omit<WritableCommandAliases, 'localTime'> &
     Pick<StateAliases, 'comfortTemp' | 'ecoTemp' | 'compensation'>;
-export type GlowShineCommandAliases = GlowShineCommand & Pick<StateAliases, 'lock' | 'programSwitch' | 'programs' | 'derogation' | 'derogationTime'>;
+export type GlowShineCommandAliases = GlowShineCommand & Pick<StateAliases, 'lock' | 'programSwitch' | 'programs' | 'derogation' | 'derogationTime' | 'comfortTemp' | 'ecoTemp'>;
 
 export interface SendCommandOptions {
     responseTimeout?: number;

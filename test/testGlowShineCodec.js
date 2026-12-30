@@ -22,6 +22,14 @@ describe('Glow and Shine state decoding', () => {
         expect(GlowShineCodec.decodeState(report(0x03, 1))).to.include({mode: 'eco', on_off: 1, cur_mode: 1});
     });
 
+    it('decodes temperature datapoints from a captured Glow state', () => {
+        const frame = Buffer.from('000000036b0000910403c8009600008c00011137aaaaaaaaaaaaaaaaaaaaaaaa000000aaaaaaaaaaaa555555000000aaaaaaaaaaaa555555000000aaaaaaaaaaaa555555000000aaaaaaaaaaaa555555000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaa000100000201050a', 'hex');
+        expect(GlowShineCodec.decodeState(frame.subarray(8))).to.include({
+            cft_tempL: 200, cft_tempH: 0, eco_tempL: 150, eco_tempH: 0,
+            cur_tempL: 140, cur_tempH: 0, com_temp: 5
+        });
+    });
+
     it('decodes lock states from the captured reports', () => {
         const frames = [
             ['000000036b0000910403c8009600008c00011137aaaaaaaaaaaaaaaaaaaaaaaa000000aaaaaaaaaaaa555555000000aaaaaaaaaaaa555555000000aaaaaaaaaaaa555555000000aaaaaaaaaaaa555555000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaa000100000201050a', 1],
@@ -45,6 +53,24 @@ describe('Glow and Shine state decoding', () => {
             expect(GlowShineCodec.createControlRequest(sequence, {LOCK_C: lock})).to.deep.equal(Buffer.from(hex, 'hex'));
         }
         expect(() => GlowShineCodec.encodeControl({LOCK_C: 2})).to.throw(RangeError);
+    });
+
+    it('reproduces captured temperature and calibration commands', () => {
+        const captures = [
+            [5, {cft_tempH: 0, cft_tempL: 250}, '000000037c00009300000005010000000000000000000000000c00fa0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'],
+            [6, {cft_tempH: 1, cft_tempL: 170}, '000000037c00009300000006010000000000000000000000000c00aa0100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'],
+        ];
+        for (const [sequence, command, hex] of captures) {
+            expect(hex.length).to.equal(258);
+            expect(GlowShineCodec.createControlRequest(sequence, command)).to.deep.equal(Buffer.from(hex, 'hex'));
+        }
+        expect(() => GlowShineCodec.encodeControl({cft_tempH: 2})).to.throw(RangeError);
+        const eco = GlowShineCodec.createControlRequest(7, {eco_tempH: 0, eco_tempL: 115});
+        expect(eco.subarray(13, 26).toString('hex')).to.equal('00000000000000000000000030');
+        expect(eco.subarray(26, 31).toString('hex')).to.equal('0000007300');
+        const compensation = GlowShineCodec.createControlRequest(7, {com_temp: 8});
+        expect(compensation[13]).to.equal(0x40);
+        expect(compensation[26 + 101]).to.equal(8);
     });
 
     it('reads the program or derogation mode and its duration', () => {

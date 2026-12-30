@@ -2,6 +2,24 @@ const {expect} = require('chai');
 const {applyAliases, toCommand} = require('../lib/products/glow-shine-aliases');
 
 describe('Glow and Shine aliases', () => {
+    it('combines temperature bytes into aliases without changing the original state', () => {
+        const state = {cft_tempL: 170, cft_tempH: 1, eco_tempL: 150, eco_tempH: 0,
+            cur_tempL: 140, cur_tempH: 0, com_temp: 5};
+        expect(applyAliases(state)).to.deep.equal({comfortTemp: 27, ecoTemp: 15, currentTemp: 14, com_temp: 5});
+        expect(state).to.have.property('cft_tempL', 170);
+        expect(applyAliases({cft_tempL: 44})).to.deep.equal({cft_tempL: 44});
+        expect(applyAliases({cft_tempL: 255, cft_tempH: 255})).to.deep.equal({cft_tempL: 255, cft_tempH: 255});
+    });
+
+    it('converts temperature commands, including the captured 27 °C value', () => {
+        expect(toCommand({comfortTemp: 25, ecoTemp: 11.5})).to.deep.equal({
+            cft_tempL: 250, cft_tempH: 0, eco_tempL: 115, eco_tempH: 0
+        });
+        expect(toCommand({comfortTemp: 25.5})).to.deep.equal({cft_tempL: 255, cft_tempH: 0});
+        expect(toCommand({comfortTemp: 27})).to.deep.equal({cft_tempL: 170, cft_tempH: 1});
+        expect(toCommand({comfortTemp: 30})).to.deep.equal({cft_tempL: 200, cft_tempH: 1});
+        expect(() => toCommand({currentTemp: 20})).to.throw('not writable');
+    });
     it('decodes program and vacation modes without exposing a contradictory datapoint', () => {
         for (const [value, programSwitch, derogation] of [[0, false, 'none'], [1, true, 'none'], [2, false, 'vacation']]) {
             expect(applyAliases({LOCK_C: 1, derog_mode: value, derog_time: 10})).to.deep.equal({
