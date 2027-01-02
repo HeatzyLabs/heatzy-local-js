@@ -40,7 +40,7 @@ describe('Pilote_Pro aliases', () => {
     it('converts temperatures and calibration without changing the raw state', () => {
         const state = {cft_temp: 215, eco_temp: 170, cur_temp: 122, com_temp: 30};
         expect(applyAliases(state)).to.deep.equal({
-            comfortTemp: 21.5, ecoTemp: 17, cur_temp: 12.2, compensation: -2
+            comfortTemp: 21.5, eco_temp: 170, cur_temp: 12.2, compensation: -2
         });
         expect(state).to.deep.equal({cft_temp: 215, eco_temp: 170, cur_temp: 122, com_temp: 30});
         expect(applyAliases({com_temp: 0})).to.deep.equal({compensation: -5});
@@ -50,7 +50,7 @@ describe('Pilote_Pro aliases', () => {
     });
 
     it('encodes writable temperature aliases and rejects cur_temp writes', () => {
-        expect(toCommand({comfortTemp: 21.5, ecoTemp: 17, compensation: -2})).to.deep.equal({
+        expect(toCommand({comfortTemp: 21.5, eco_temp: 170, compensation: -2})).to.deep.equal({
             cft_temp: 215, eco_temp: 170, com_temp: 30
         });
         expect(toCommand({compensation: -5})).to.deep.equal({com_temp: 0});

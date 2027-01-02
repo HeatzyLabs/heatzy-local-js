@@ -20,7 +20,7 @@ export interface StateAliases {
     dayOfWeek?: DayOfWeek;
     /** Temperatures in degrees Celsius, with 0.1 °C precision. */
     comfortTemp?: number;
-    ecoTemp?: number;
+    eco_temp?: number;
     /** Read-only room temperature in degrees Celsius. */
     cur_temp?: number;
     /** Signed sensor calibration offset in degrees Celsius. */
@@ -96,7 +96,7 @@ export interface GlowShineState extends Record<PiloteProgramField, number> {
 
 export type GlowShineAliasedState = Omit<GlowShineState, 'LOCK_C' | 'derog_mode' | 'derog_time' | 'cft_tempL' | 'cft_tempH' | 'eco_tempL' | 'eco_tempH' | 'cur_tempL' | 'cur_tempH' | PiloteProgramField> &
     Partial<Pick<GlowShineState, 'LOCK_C' | 'derog_mode' | 'derog_time' | 'cft_tempL' | 'cft_tempH' | 'eco_tempL' | 'eco_tempH' | 'cur_tempL' | 'cur_tempH' | PiloteProgramField>> &
-    Pick<StateAliases, 'lock' | 'timer_switch' | 'programs' | 'derogation' | 'derogationTime' | 'comfortTemp' | 'ecoTemp' | 'cur_temp'>;
+    Pick<StateAliases, 'lock' | 'timer_switch' | 'programs' | 'derogation' | 'derogationTime' | 'comfortTemp' | 'eco_temp' | 'cur_temp'>;
 
 export type PiloteProState = PiloteState & {
     cur_mode: PiloteMode | undefined;
@@ -120,7 +120,7 @@ export type PiloteAliasedState = Omit<PiloteState, 'lock_switch' | 'derog_mode' 
 
 export type PiloteProAliasedState = Omit<PiloteProState, 'lock_switch' | 'derog_mode' | 'derog_time' | 'timer_switch' | 'time_hour' | 'time_week' | 'cft_temp' | 'eco_temp' | 'cur_temp' | 'com_temp' | PiloteProgramField> &
     Partial<Pick<PiloteProState, 'lock_switch' | 'derog_mode' | 'derog_time' | 'timer_switch' | 'time_hour' | 'time_week' | 'cft_temp' | 'eco_temp' | 'cur_temp' | 'com_temp' | PiloteProgramField>> &
-    Pick<StateAliases, 'lock' | 'derogation' | 'derogationTime' | 'timer_switch' | 'programs' | 'localTime' | 'dayOfWeek' | 'comfortTemp' | 'ecoTemp' | 'cur_temp' | 'compensation'>;
+    Pick<StateAliases, 'lock' | 'derogation' | 'derogationTime' | 'timer_switch' | 'programs' | 'localTime' | 'dayOfWeek' | 'comfortTemp' | 'eco_temp' | 'cur_temp' | 'compensation'>;
 
 export interface GetStateOptions {
     /** Apply the aliases available for the product; defaults to false. */
@@ -168,8 +168,8 @@ export type GlowShineCommand = Partial<Record<PiloteProgramField, number>> & {
 export type WritableCommandAliases = Pick<StateAliases, 'lock' | 'timer_switch' | 'programs' | 'derogation' | 'derogationTime' | 'localTime' | 'dayOfWeek'>;
 export type PiloteCommandAliases = PiloteCommand & WritableCommandAliases;
 export type PiloteProCommandAliases = PiloteProCommand & Omit<WritableCommandAliases, 'localTime'> &
-    Pick<StateAliases, 'comfortTemp' | 'ecoTemp' | 'compensation'>;
-export type GlowShineCommandAliases = GlowShineCommand & Pick<StateAliases, 'lock' | 'timer_switch' | 'programs' | 'derogation' | 'derogationTime' | 'comfortTemp' | 'ecoTemp'>;
+    Pick<StateAliases, 'comfortTemp' | 'eco_temp' | 'compensation'>;
+export type GlowShineCommandAliases = GlowShineCommand & Pick<StateAliases, 'lock' | 'timer_switch' | 'programs' | 'derogation' | 'derogationTime' | 'comfortTemp' | 'eco_temp'>;
 
 export interface SendCommandOptions {
     responseTimeout?: number;

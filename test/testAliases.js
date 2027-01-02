@@ -55,7 +55,7 @@ describe('Shared alias contract', () => {
     it('validates temperature aliases in Celsius with one decimal place', () => {
         for (const [alias, min, max] of [
             ['comfortTemp', 15, 30],
-            ['ecoTemp', 10, 19],
+            ['eco_temp', 10, 19],
             ['cur_temp', 0, 500],
             ['compensation', -5, 5]
         ]) {
@@ -67,7 +67,7 @@ describe('Shared alias contract', () => {
             }
         }
         expect(ALIAS_DEFINITIONS.cur_temp.writable).to.equal(false);
-        for (const alias of ['comfortTemp', 'ecoTemp', 'compensation']) {
+        for (const alias of ['comfortTemp', 'eco_temp', 'compensation']) {
             expect(ALIAS_DEFINITIONS[alias].writable).to.equal(true);
         }
     });

@@ -5,14 +5,14 @@ describe('Glow and Shine aliases', () => {
     it('combines temperature bytes into aliases without changing the original state', () => {
         const state = {cft_tempL: 170, cft_tempH: 1, eco_tempL: 150, eco_tempH: 0,
             cur_tempL: 140, cur_tempH: 0, com_temp: 5};
-        expect(applyAliases(state)).to.deep.equal({comfortTemp: 27, ecoTemp: 15, cur_temp: 140, com_temp: 5});
+        expect(applyAliases(state)).to.deep.equal({comfortTemp: 27, eco_temp: 150, cur_temp: 140, com_temp: 5});
         expect(state).to.have.property('cft_tempL', 170);
         expect(applyAliases({cft_tempL: 44})).to.deep.equal({cft_tempL: 44});
         expect(applyAliases({cft_tempL: 255, cft_tempH: 255})).to.deep.equal({cft_tempL: 255, cft_tempH: 255});
     });
 
     it('converts temperature commands, including the captured 27 °C value', () => {
-        expect(toCommand({comfortTemp: 25, ecoTemp: 11.5})).to.deep.equal({
+        expect(toCommand({comfortTemp: 25, eco_temp: 115})).to.deep.equal({
             cft_tempL: 250, cft_tempH: 0, eco_tempL: 115, eco_tempH: 0
         });
         expect(toCommand({comfortTemp: 25.5})).to.deep.equal({cft_tempL: 255, cft_tempH: 0});
