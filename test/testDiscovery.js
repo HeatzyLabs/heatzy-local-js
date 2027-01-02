@@ -24,8 +24,8 @@ describe('Gizwits LAN Discovery Test', function() {
         new Promise(resolve => {
             discovery.on('device', resolve);
         }).then(async data => {
-            expect(data.id).to.equal('CFqpJTSymCE9PLlp1DpbhY');
-            expect(data.data3).to.equal('2d3d954d9bb741b4a19ba1153104932b');
+            expect(data.did).to.equal('CFqpJTSymCE9PLlp1DpbhY');
+            expect(data.product_key).to.equal('2d3d954d9bb741b4a19ba1153104932b');
             expect(data.apiServer).to.equal('api.gizwits.com:80');
             expect(data.version).to.equal('4.0.8');
             await discovery.stop();
@@ -41,10 +41,10 @@ describe('Gizwits LAN Discovery Test', function() {
         discovery.on('error', err => console.log(`ERROR: ${err}`));
 
         discovery.on('device', data => {
-            expect(data.id).to.equal('CFqpJTSymCE9PLlp1DpbhY');
-            expect(data.data1).to.equal('483fda87dc47');
-            expect(data.data2).to.equal('');
-            expect(data.data3).to.equal('2d3d954d9bb741b4a19ba1153104932b');
+            expect(data.did).to.equal('CFqpJTSymCE9PLlp1DpbhY');
+            expect(data.mac).to.equal('483fda87dc47');
+            expect(data.wifi_soft_version).to.equal('');
+            expect(data.product_key).to.equal('2d3d954d9bb741b4a19ba1153104932b');
             expect(data.apiServer).to.equal('api.gizwits.com:80');
             expect(data.version).to.equal('4.0.8');
             expect(data.ip).to.equal('127.0.0.1');
@@ -61,10 +61,10 @@ describe('Gizwits LAN Discovery Test', function() {
         discovery.on('error', err => console.log(`ERROR: ${err}`));
 
         discovery.on('device', data => {
-            expect(data.id).to.equal('2tqRa88FgaUS5AxgARVYug');
-            expect(data.data1).to.equal('e8db848c4b17');
-            expect(data.data2).to.equal('0402003A');
-            expect(data.data3).to.equal('2d3d954d9bb741b4a19ba1153104932b');
+            expect(data.did).to.equal('2tqRa88FgaUS5AxgARVYug');
+            expect(data.mac).to.equal('e8db848c4b17');
+            expect(data.wifi_soft_version).to.equal('0402003A');
+            expect(data.product_key).to.equal('2d3d954d9bb741b4a19ba1153104932b');
             expect(data.apiServer).to.equal('api.gizwits.com:80');
             expect(data.version).to.equal('4.1.2');
             expect(data.ip).to.equal('127.0.0.2');
@@ -81,10 +81,10 @@ describe('Gizwits LAN Discovery Test', function() {
         discovery.on('error', err => console.log(`ERROR: ${err}`));
 
         discovery.on('device', data => {
-            expect(data.id).to.equal('GB3tabcdefghijklmnPPAL');
-            expect(data.data1).to.equal('ecfabc123456');
-            expect(data.data2).to.equal('0402003A');
-            expect(data.data3).to.equal('4bde5ccdff4a48c0840e055204a71e1f');
+            expect(data.did).to.equal('GB3tabcdefghijklmnPPAL');
+            expect(data.mac).to.equal('ecfabc123456');
+            expect(data.wifi_soft_version).to.equal('0402003A');
+            expect(data.product_key).to.equal('4bde5ccdff4a48c0840e055204a71e1f');
             expect(data.apiServer).to.equal('usapi.gizwits.com:80');
             expect(data.version).to.equal('4.1.2');
             expect(data.ip).to.equal('127.0.0.3');

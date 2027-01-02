@@ -61,7 +61,7 @@ const { discover } = require("@heatzy/local");
 
 const devices = await discover();
 for (const device of devices) {
-  console.log(device.ip, device.id, device.product);
+  console.log(device.ip, device.did, device.product);
 }
 ```
 

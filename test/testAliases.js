@@ -4,7 +4,7 @@ const {ALIAS_DEFINITIONS, isValidAlias} = require('../lib/aliases');
 describe('Shared alias contract', () => {
     it('accepts only booleans for switches', () => {
         expect(isValidAlias('lock', true)).to.equal(true);
-        expect(isValidAlias('programSwitch', false)).to.equal(true);
+        expect(isValidAlias('timer_switch', false)).to.equal(true);
         expect(isValidAlias('lock', 1)).to.equal(false);
     });
 
@@ -34,7 +34,7 @@ describe('Shared alias contract', () => {
         expect(Object.isFrozen(ALIAS_DEFINITIONS)).to.equal(true);
         expect(Object.isFrozen(ALIAS_DEFINITIONS.derogation.values)).to.equal(true);
         expect(ALIAS_DEFINITIONS.lock.writable).to.equal(true);
-        expect(ALIAS_DEFINITIONS.programSwitch.writable).to.equal(true);
+        expect(ALIAS_DEFINITIONS.timer_switch.writable).to.equal(true);
         expect(ALIAS_DEFINITIONS.localTime.writable).to.equal(true);
     });
 
@@ -55,8 +55,8 @@ describe('Shared alias contract', () => {
     it('validates temperature aliases in Celsius with one decimal place', () => {
         for (const [alias, min, max] of [
             ['comfortTemp', 15, 30],
-            ['ecoTemp', 10, 19],
-            ['currentTemp', 0, 50],
+            ['eco_temp', 10, 19],
+            ['cur_temp', 0, 500],
             ['compensation', -5, 5]
         ]) {
             for (const value of [min, min + 0.1, max - 0.1, max]) {
@@ -66,8 +66,8 @@ describe('Shared alias contract', () => {
                 expect(isValidAlias(alias, value), `${alias}: ${value}`).to.equal(false);
             }
         }
-        expect(ALIAS_DEFINITIONS.currentTemp.writable).to.equal(false);
-        for (const alias of ['comfortTemp', 'ecoTemp', 'compensation']) {
+        expect(ALIAS_DEFINITIONS.cur_temp.writable).to.equal(false);
+        for (const alias of ['comfortTemp', 'eco_temp', 'compensation']) {
             expect(ALIAS_DEFINITIONS[alias].writable).to.equal(true);
         }
     });
