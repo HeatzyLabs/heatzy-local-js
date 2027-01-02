@@ -12,7 +12,7 @@ describe('Pilote_Soc_C3 codec', () => {
         expect(state.time_week).to.equal(4);
         expect(state.time_hour).to.equal(36);
         expect(state.lock_switch).to.equal(0);
-        expect(state).not.to.have.property('lock');
+        expect(state).not.to.have.property('lock_switch');
         expect(state).not.to.have.property('time_min');
         for (let day = 1; day <= 7; day++) {
             for (let block = 1; block <= 12; block++) {

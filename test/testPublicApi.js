@@ -270,7 +270,7 @@ describe('Public API', function() {
         subscribe(device, state => states.push(state));
         device.emit('stateReport', {payload: piloteSocC3.stateReport.subarray(8)});
         expect(states[0]).to.include({mode: 'cft', lock_switch: 0});
-        expect(states[0]).not.to.have.property('lock');
+        expect(states[0]).not.to.have.property('lock_switch');
         expect(() => subscribe({}, () => {})).to.throw(TypeError);
         expect(() => subscribe(device, null)).to.throw(TypeError);
         expect(() => subscribe(device, () => {}, {useAliases: 'yes'})).to.throw(TypeError);

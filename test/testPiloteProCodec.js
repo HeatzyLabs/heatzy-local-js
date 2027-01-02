@@ -16,7 +16,7 @@ describe('Pilote_Pro codec', () => {
         expect(state.eco_temp).to.equal(140);
         expect(state.cur_temp).to.equal(122);
         expect(state.cur_humi).to.equal(85);
-        expect(state).not.to.have.property('lock');
+        expect(state).not.to.have.property('lock_switch');
         for (let day = 1; day <= 7; day++) {
             for (let block = 1; block <= 12; block++) {
                 const offset = 1 + (day - 1) * 12 + block - 1;

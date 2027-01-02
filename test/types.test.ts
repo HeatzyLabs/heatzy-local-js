@@ -25,7 +25,7 @@ async function checkPublicTypes() {
         void mode;
     });
     const unsubscribeAliases = subscribe(device, state => {
-        if ('lock' in state) {
+        if ('lock_switch' in state) {
             const lock: boolean | undefined = state.lock;
             void lock;
         }
@@ -45,7 +45,7 @@ async function checkPublicTypes() {
     const locked: number | undefined = 'lock_switch' in state ? state.lock_switch : undefined;
     const program: number | undefined = 'p1_data1' in state ? state.p1_data1 : undefined;
     const aliasState = await getState(device, {useAliases: true});
-    if ('lock' in aliasState) {
+    if ('lock_switch' in aliasState) {
         const aliasedLock: boolean | undefined = aliasState.lock;
         void aliasedLock;
     }

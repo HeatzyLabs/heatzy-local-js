@@ -3,9 +3,9 @@ const {ALIAS_DEFINITIONS, isValidAlias} = require('../lib/aliases');
 
 describe('Shared alias contract', () => {
     it('accepts only booleans for switches', () => {
-        expect(isValidAlias('lock', true)).to.equal(true);
+        expect(isValidAlias('lock_switch', true)).to.equal(true);
         expect(isValidAlias('timer_switch', false)).to.equal(true);
-        expect(isValidAlias('lock', 1)).to.equal(false);
+        expect(isValidAlias('lock_switch', 1)).to.equal(false);
     });
 
     it('accepts the common derogation values and integer duration', () => {
