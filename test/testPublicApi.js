@@ -185,12 +185,12 @@ describe('Public API', function() {
             })
         );
         expect(await getState(device, {useAliases: true})).to.deep.equal({
-            ...unchanged, lock: false, derogation: 'none', derogationTime: 7, programSwitch: false, localTime: '18:00', dayOfWeek: 4, programs
+            ...unchanged, lock: false, derogation: 'none', derogationTime: 7, timer_switch: false, localTime: '18:00', dayOfWeek: 4, programs
         });
         expect({lock_switch, derog_mode, derog_time, timer_switch, time_hour, time_week}).to.deep.equal({lock_switch: 0, derog_mode: 0, derog_time: 7, timer_switch: 0, time_hour: 36, time_week: 4});
         delete device.options;
         expect(await getState(device, {useAliases: true})).to.deep.equal({
-            ...unchanged, lock: false, derogation: 'none', derogationTime: 7, programSwitch: false, localTime: '18:00', dayOfWeek: 4, programs
+            ...unchanged, lock: false, derogation: 'none', derogationTime: 7, timer_switch: false, localTime: '18:00', dayOfWeek: 4, programs
         });
     });
 
@@ -202,7 +202,7 @@ describe('Public API', function() {
         const rawPro = await getState(pro);
         const aliasedPro = await getState(pro, {useAliases: true});
         expect(aliasedPro).to.include({mode: 'stop', cur_mode: 'stop', lock: false,
-            derogation: 'none', derogationTime: 0, programSwitch: false,
+            derogation: 'none', derogationTime: 0, timer_switch: false,
             localTime: '16:00', dayOfWeek: 5});
         expect(aliasedPro.programs).to.have.length(7);
         expect(aliasedPro).not.to.have.property('lock_switch');
@@ -336,7 +336,7 @@ describe('Public API', function() {
             device.readState = async () => ({payload});
             device.sendP0Frame = async () => true;
             const state = await getState(device, {useAliases: true});
-            expect(state).to.include({lock: true, programSwitch: false, derogation: 'vacation', derogationTime: 10});
+            expect(state).to.include({lock: true, timer_switch: false, derogation: 'vacation', derogationTime: 10});
             expect(state.programs).to.have.length(7);
             let emitted;
             const unsubscribe = subscribe(device, value => {emitted = value;}, {useAliases: true});
@@ -354,7 +354,7 @@ describe('Public API', function() {
         device.sendP0Frame = frame => {sentFrame = frame; return Promise.resolve(true);};
         device.readState = () => Promise.resolve({payload: piloteSocC3.stateReport.subarray(8)});
 
-        expect(await sendCommand(device, {lock: false, programSwitch: false, mode: 'cft'},
+        expect(await sendCommand(device, {lock: false, timer_switch: false, mode: 'cft'},
             {useAliases: true, responseTimeout: 1})).to.equal(true);
         expect(sentFrame.subarray(13, 25)).to.deep.equal(PiloteSocC3Codec.encodeControl({lock_switch: false, timer_switch: false, mode: 'cft'}).subarray(1, 13));
     });
@@ -366,7 +366,7 @@ describe('Public API', function() {
         device.sendP0Frame = frame => {sentFrame = frame; return Promise.resolve(true);};
         device.readState = () => Promise.resolve({payload: pilotePro.stopStatePayload});
 
-        expect(await sendCommand(device, {lock: false, programSwitch: false},
+        expect(await sendCommand(device, {lock: false, timer_switch: false},
             {useAliases: true, responseTimeout: 1})).to.equal(true);
         expect(sentFrame.subarray(13, 26).toString('hex')).to.equal('00220000000000000000000000');
         try {

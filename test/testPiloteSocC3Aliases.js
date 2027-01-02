@@ -4,7 +4,7 @@ const {applyAliases, toCommand} = require('../lib/products/pilote-soc-c3-aliases
 describe('Pilote_Soc_C3 aliases', () => {
     it('converts command aliases to canonical datapoints', () => {
         const programs = Array.from({length: 7}, () => Array(12).fill(85));
-        expect(toCommand({lock: true, programSwitch: false, derogation: 'boost',
+        expect(toCommand({lock: true, timer_switch: false, derogation: 'boost',
             derogationTime: 30, dayOfWeek: 4, localTime: '18:30', programs})).to.include({
             lock_switch: true, timer_switch: false, derog_mode: 2, derog_time: 30,
             time_week: 4, time_hour: 37, p1_data1: 85, p7_data12: 85
@@ -20,7 +20,7 @@ describe('Pilote_Soc_C3 aliases', () => {
     it('replaces recognised datapoints without mutating the original state', () => {
         const state = {mode: 'eco', lock_switch: 1, derog_mode: 2, timer_switch: 0, p1_data1: 85};
         expect(applyAliases(state)).to.deep.equal({
-            mode: 'eco', lock: true, derogation: 'boost', programSwitch: false, p1_data1: 85
+            mode: 'eco', lock: true, derogation: 'boost', timer_switch: false, p1_data1: 85
         });
         expect(state).to.deep.equal({mode: 'eco', lock_switch: 1, derog_mode: 2, timer_switch: 0, p1_data1: 85});
     });
@@ -35,7 +35,7 @@ describe('Pilote_Soc_C3 aliases', () => {
     });
 
     it('maps both switch values and leaves absent fields absent', () => {
-        expect(applyAliases({lock_switch: 0, timer_switch: 1})).to.deep.equal({lock: false, programSwitch: true});
+        expect(applyAliases({lock_switch: 0, timer_switch: 1})).to.deep.equal({lock: false, timer_switch: true});
         expect(applyAliases({mode: 'cft'})).to.deep.equal({mode: 'cft'});
     });
 

@@ -21,9 +21,9 @@ describe('Glow and Shine aliases', () => {
         expect(() => toCommand({cur_temp: 200})).to.throw('not writable');
     });
     it('decodes program and vacation modes without exposing a contradictory datapoint', () => {
-        for (const [value, programSwitch, derogation] of [[0, false, 'none'], [1, true, 'none'], [2, false, 'vacation']]) {
+        for (const [value, timer_switch, derogation] of [[0, false, 'none'], [1, true, 'none'], [2, false, 'vacation']]) {
             expect(applyAliases({LOCK_C: 1, derog_mode: value, derog_time: 10})).to.deep.equal({
-                lock: true, programSwitch, derogation, derogationTime: 10
+                lock: true, timer_switch, derogation, derogationTime: 10
             });
         }
         expect(applyAliases({derog_mode: 3})).to.deep.equal({derog_mode: 3});
@@ -44,13 +44,13 @@ describe('Glow and Shine aliases', () => {
     });
 
     it('expands supported command aliases and rejects conflicting modes', () => {
-        expect(toCommand({lock: true, programSwitch: true, derogationTime: 10})).to.deep.equal({
+        expect(toCommand({lock: true, timer_switch: true, derogationTime: 10})).to.deep.equal({
             LOCK_C: true, derog_mode: 1, derog_time: 10
         });
         expect(toCommand({derogation: 'vacation'})).to.deep.equal({derog_mode: 2});
-        expect(toCommand({derogation: 'none', programSwitch: false})).to.deep.equal({derog_mode: 0});
+        expect(toCommand({derogation: 'none', timer_switch: false})).to.deep.equal({derog_mode: 0});
         expect(() => toCommand({derogation: 'boost'})).to.throw('Unsupported');
-        expect(() => toCommand({programSwitch: true, derogation: 'vacation'})).to.throw('Conflicting');
+        expect(() => toCommand({timer_switch: true, derogation: 'vacation'})).to.throw('Conflicting');
         expect(() => toCommand({derogation: 'vacation', derog_mode: 1})).to.throw('Conflicting');
         const programs = Array.from({length: 7}, () => Array(12).fill(85));
         expect(toCommand({programs})).to.have.property('p7_data12', 85);

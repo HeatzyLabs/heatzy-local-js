@@ -4,7 +4,7 @@ const {ALIAS_DEFINITIONS, isValidAlias} = require('../lib/aliases');
 describe('Shared alias contract', () => {
     it('accepts only booleans for switches', () => {
         expect(isValidAlias('lock', true)).to.equal(true);
-        expect(isValidAlias('programSwitch', false)).to.equal(true);
+        expect(isValidAlias('timer_switch', false)).to.equal(true);
         expect(isValidAlias('lock', 1)).to.equal(false);
     });
 
@@ -34,7 +34,7 @@ describe('Shared alias contract', () => {
         expect(Object.isFrozen(ALIAS_DEFINITIONS)).to.equal(true);
         expect(Object.isFrozen(ALIAS_DEFINITIONS.derogation.values)).to.equal(true);
         expect(ALIAS_DEFINITIONS.lock.writable).to.equal(true);
-        expect(ALIAS_DEFINITIONS.programSwitch.writable).to.equal(true);
+        expect(ALIAS_DEFINITIONS.timer_switch.writable).to.equal(true);
         expect(ALIAS_DEFINITIONS.localTime.writable).to.equal(true);
     });
 

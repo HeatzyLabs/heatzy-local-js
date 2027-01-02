@@ -11,7 +11,7 @@ import {
 } from '..';
 
 async function checkPublicTypes() {
-    const aliases: StateAliases = {lock: true, programSwitch: false, derogation: 'vacation', derogationTime: 5, localTime: '18:30', dayOfWeek: 4};
+    const aliases: StateAliases = {lock: true, timer_switch: false, derogation: 'vacation', derogationTime: 5, localTime: '18:30', dayOfWeek: 4};
     const devices = await discover({timeout: 1000});
     const firstDeviceIp: string | undefined = devices[0]?.ip;
 
@@ -40,7 +40,7 @@ async function checkPublicTypes() {
         p1_data1: 0x55
     };
     const confirmed: boolean = await sendCommand(device, command);
-    const aliasesConfirmed: boolean = await sendCommand(device, {lock: true, programSwitch: false, localTime: '18:30'}, {useAliases: true});
+    const aliasesConfirmed: boolean = await sendCommand(device, {lock: true, timer_switch: false, localTime: '18:30'}, {useAliases: true});
     const state = await getState(device);
     const locked: number | undefined = 'lock_switch' in state ? state.lock_switch : undefined;
     const program: number | undefined = 'p1_data1' in state ? state.p1_data1 : undefined;
