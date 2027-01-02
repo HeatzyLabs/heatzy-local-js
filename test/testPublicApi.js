@@ -248,7 +248,7 @@ describe('Public API', function() {
         device.emit('stateReport', {payload: pilotePro.stopStatePayload});
         expect(states).to.have.length(1);
         expect(states[0]).to.include({mode: 'stop', comfortTemp: 21, ecoTemp: 14,
-            currentTemp: 12.2, compensation: 0});
+            cur_temp: 12.2, compensation: 0});
         expect(states[0]).not.to.have.property('cft_temp');
 
         device.emit('disconnected');

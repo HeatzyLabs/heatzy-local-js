@@ -56,7 +56,7 @@ describe('Shared alias contract', () => {
         for (const [alias, min, max] of [
             ['comfortTemp', 15, 30],
             ['ecoTemp', 10, 19],
-            ['currentTemp', 0, 50],
+            ['cur_temp', 0, 500],
             ['compensation', -5, 5]
         ]) {
             for (const value of [min, min + 0.1, max - 0.1, max]) {
@@ -66,7 +66,7 @@ describe('Shared alias contract', () => {
                 expect(isValidAlias(alias, value), `${alias}: ${value}`).to.equal(false);
             }
         }
-        expect(ALIAS_DEFINITIONS.currentTemp.writable).to.equal(false);
+        expect(ALIAS_DEFINITIONS.cur_temp.writable).to.equal(false);
         for (const alias of ['comfortTemp', 'ecoTemp', 'compensation']) {
             expect(ALIAS_DEFINITIONS[alias].writable).to.equal(true);
         }

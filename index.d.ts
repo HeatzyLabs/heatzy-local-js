@@ -22,7 +22,7 @@ export interface StateAliases {
     comfortTemp?: number;
     ecoTemp?: number;
     /** Read-only room temperature in degrees Celsius. */
-    currentTemp?: number;
+    cur_temp?: number;
     /** Signed sensor calibration offset in degrees Celsius. */
     compensation?: number;
 }
@@ -96,7 +96,7 @@ export interface GlowShineState extends Record<PiloteProgramField, number> {
 
 export type GlowShineAliasedState = Omit<GlowShineState, 'LOCK_C' | 'derog_mode' | 'derog_time' | 'cft_tempL' | 'cft_tempH' | 'eco_tempL' | 'eco_tempH' | 'cur_tempL' | 'cur_tempH' | PiloteProgramField> &
     Partial<Pick<GlowShineState, 'LOCK_C' | 'derog_mode' | 'derog_time' | 'cft_tempL' | 'cft_tempH' | 'eco_tempL' | 'eco_tempH' | 'cur_tempL' | 'cur_tempH' | PiloteProgramField>> &
-    Pick<StateAliases, 'lock' | 'programSwitch' | 'programs' | 'derogation' | 'derogationTime' | 'comfortTemp' | 'ecoTemp' | 'currentTemp'>;
+    Pick<StateAliases, 'lock' | 'programSwitch' | 'programs' | 'derogation' | 'derogationTime' | 'comfortTemp' | 'ecoTemp' | 'cur_temp'>;
 
 export type PiloteProState = PiloteState & {
     cur_mode: PiloteMode | undefined;
@@ -120,7 +120,7 @@ export type PiloteAliasedState = Omit<PiloteState, 'lock_switch' | 'derog_mode' 
 
 export type PiloteProAliasedState = Omit<PiloteProState, 'lock_switch' | 'derog_mode' | 'derog_time' | 'timer_switch' | 'time_hour' | 'time_week' | 'cft_temp' | 'eco_temp' | 'cur_temp' | 'com_temp' | PiloteProgramField> &
     Partial<Pick<PiloteProState, 'lock_switch' | 'derog_mode' | 'derog_time' | 'timer_switch' | 'time_hour' | 'time_week' | 'cft_temp' | 'eco_temp' | 'cur_temp' | 'com_temp' | PiloteProgramField>> &
-    Pick<StateAliases, 'lock' | 'derogation' | 'derogationTime' | 'programSwitch' | 'programs' | 'localTime' | 'dayOfWeek' | 'comfortTemp' | 'ecoTemp' | 'currentTemp' | 'compensation'>;
+    Pick<StateAliases, 'lock' | 'derogation' | 'derogationTime' | 'programSwitch' | 'programs' | 'localTime' | 'dayOfWeek' | 'comfortTemp' | 'ecoTemp' | 'cur_temp' | 'compensation'>;
 
 export interface GetStateOptions {
     /** Apply the aliases available for the product; defaults to false. */
